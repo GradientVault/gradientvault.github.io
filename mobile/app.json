@@ -1,0 +1,44 @@
+{
+  "expo": {
+    "name": "Gradient Vault",
+    "slug": "gradient-vault",
+    "platforms": [
+      "android"
+    ],
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "gradientvault",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "io.github.gradientvault",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Gradient Vault extracts colors from the photo you select."
+        }
+      ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "18fd9ef3-bfd6-427e-9a2a-86a75b9013e5"
+      }
+    }
+  }
+}

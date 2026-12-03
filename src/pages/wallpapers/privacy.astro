@@ -1,0 +1,22 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+---
+<ToolPage title="Wallpapers App Privacy Policy" description="How Gradient Vault Wallpapers handles colors, wallpaper changes, and exported PNG files on Android.">
+  <article class="tool-panel policy">
+    <h1>Gradient Vault Wallpapers Privacy Policy</h1>
+    <p>This policy covers Gradient Vault Wallpapers for Android, package <code>io.github.gradientvault.wallpapers</code>, operated by Gradient Vault.</p>
+    <h2>Data collection and sharing</h2>
+    <p>The app does not collect or share personal data. It runs offline and does not include accounts, ads, analytics, or crash reporting. The wallpaper catalog is included in the app.</p>
+    <h2>Wallpaper and image export</h2>
+    <p>The app renders colors and gradients on your device. When you choose Set wallpaper, it gives the generated image to Android to update the screen you select. When you choose Save PNG, it creates an image in Pictures/Gradient Vault. The app does not read your photo library or upload your images.</p>
+    <h2>Retention and deletion</h2>
+    <p>Generated PNGs stay on your device until you delete them with Gallery or Files. Android stores your applied wallpaper until you change it in system settings. Gradient Vault does not keep a copy of your images on a server.</p>
+    <h2>Contact</h2>
+    <p>For privacy questions, use the <a href="https://github.com/GradientVault/gradientvault.github.io/issues">Gradient Vault issue tracker</a>. Please avoid posting personal information in public issues.</p>
+  </article>
+</ToolPage>
+<style>
+  .policy { max-width: 75ch; margin: auto; line-height: 1.65; }
+  .policy h2 { margin-top: 24px; }
+  .policy a { text-decoration: underline; }
+</style>

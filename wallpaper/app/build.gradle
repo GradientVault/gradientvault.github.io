@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+android {
+    namespace 'io.github.gradientvault.wallpapers'
+    compileSdk 36
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId 'io.github.gradientvault.wallpapers'
+        minSdk 29
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0'
+    }
+
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/wallpaper-assets'))
+}
+
+def catalogSource = rootProject.file('../src/lib/catalog.js')
+def generator = rootProject.file('scripts/generate-catalog.mjs')
+def catalogAsset = layout.buildDirectory.file('generated/wallpaper-assets/catalog.json')
+tasks.register('generateWallpaperCatalog', Exec) {
+    inputs.files(catalogSource, generator)
+    outputs.file(catalogAsset)
+    commandLine 'node', generator.absolutePath, catalogAsset.get().asFile.absolutePath
+}
+tasks.named('preBuild').configure { dependsOn 'generateWallpaperCatalog' }

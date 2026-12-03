@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.application' version '8.13.0'
+}
+
+android {
+    namespace 'io.github.gradientvault.hueweft'
+    compileSdk 36
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    defaultConfig {
+        applicationId 'io.github.gradientvault.hueweft'
+        minSdk 29
+        targetSdk 36
+        versionCode 2
+        versionName '0.2.0'
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/hueweft-art'))
+}
+
+def artwork = [
+    '72125fda-fedb-4b04-a7e1-3d7c7769a680.png': 'dusk.png',
+    '94afda87-d527-4a90-86dc-99f595f6937f.png': 'reef.png',
+    'ef453404-8a30-4b45-9a2e-962bee0edf03.png': 'cover.png',
+    '4d5f8207-65a1-4e60-be3b-dca2515696ab.png': 'tile.png',
+]
+tasks.register('prepareHueweftArt', Sync) {
+    from(rootProject.file('assets')) {
+        include artwork.keySet()
+        rename { artwork[it] }
+    }
+    into layout.buildDirectory.dir('generated/hueweft-art')
+}
+tasks.named('preBuild').configure { dependsOn 'prepareHueweftArt' }

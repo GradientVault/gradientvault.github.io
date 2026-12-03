@@ -1,0 +1,46 @@
+HUEWEFT: ART PROMPTS
+
+Shared direction
+An original Android puzzle about mixing target colors and weaving them into a
+gradient mosaic. Deep ink navy #121525, lilac #8672FF, coral #FF776F, warm
+cream #FFF1CC, and aqua #56D8CC. Matte paper texture and geometric ceramic
+tiles. Clear silhouettes and deliberate spacing. Build a consistent family
+of assets with no borrowed game art, characters, logos, or level layouts.
+
+1. Google Play icon, square, final export 512 x 512
+Design a single, bold interlocking mark for Hueweft. Two broad ribbons, one
+coral and one violet, cross to reveal a luminous lavender blend at the
+intersection. Place the mark on a full-bleed ink navy square. Keep the mark
+centered within the middle 72 percent, with clean edges readable at 48 pixels.
+No letters, gradients outside the mark, extra symbols, borders, or mockup.
+
+2. Feature graphic, final export 1024 x 500
+Design a wide Google Play feature graphic for Hueweft. On the right, an ordered
+mosaic of six large ceramic swatches evolves from coral through lilac to aqua.
+Let two detached swatches visually connect to the finished mosaic with one
+subtle woven ribbon. Keep the left third dark and open so the exact title
+Hueweft can be typeset separately. Keep essential details away from the edges.
+No device frame, rankings, badges, calls to action, or embedded lettering.
+
+3. Level collection backgrounds, portrait
+Make an abstract background for one chapter of a calm color puzzle. Show
+original, large geometric shapes arranged like a woven textile, with a smooth
+transition through a four-color palette. Create one chapter per motif: Dusk
+with a violet horizon, Reef with teal arcs, Citrus with golden circles, and
+Night Ink with indigo diamonds. Keep the central play area quiet and dark
+enough for colored puzzle tiles. No text, numerals, tiles with controls,
+watermarks, recognizable paintings, or illustrations from another game.
+
+4. Tile surfaces, square and transparent
+Create a single neutral ceramic tile surface for a mobile puzzle. Front view,
+rounded-square silhouette, gentle paper grain, and a subtle highlight around
+the top edge. Keep the central face flat, so the game can programmatically
+apply exact colors and optional patterns without changing the perceived mix.
+No lettering, icon, tile color, gradients of hue, or cast shadow.
+
+5. Store screenshot backdrops, portrait 1080 x 1920
+Create a matching set of portrait backdrops for real Android screenshots of
+Hueweft. Use a navy base and one restrained accent color per image. Keep the
+main area quiet for an unmodified game capture and reserve a short line above
+it for a heading. Themes: Match the target shade, Weave a gradient mosaic,
+and See why the mix is off. Do not draw app UI or simulate gameplay.

@@ -1,0 +1,26 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+---
+<ToolPage title="Android App Privacy Policy" description="How the Gradient Vault Android app handles photos, saved gradients, and local data.">
+  <article class="tool-panel privacy-copy">
+    <h1>Gradient Vault Android App Privacy Policy</h1>
+    <p>This policy covers the Gradient Vault app for Android, package <code>io.github.gradientvault</code>, operated by Gradient Vault.</p>
+
+    <h2>Photos and camera access</h2>
+    <p>If you use the Photo tool, the app processes an image you select or take to extract its colors. The image is processed on your device. Gradient Vault does not send the image or extracted colors to a server. Camera access is optional and can be revoked in Android Settings.</p>
+
+    <h2>Storage and deletion</h2>
+    <p>Saved gradients and temporary copies used to process photos are stored in the app’s local storage and cache. You can remove saved gradients in the Saved tab. You can clear temporary files or app data in Android Settings, or uninstall the app to remove its local storage. The app does not remove original photos from your gallery.</p>
+
+    <h2>Collection and sharing</h2>
+    <p>The app does not require an account, include ads or analytics, or transmit app usage data to Gradient Vault. Using Android’s clipboard copies the selected CSS or color value to your device’s clipboard.</p>
+
+    <h2>Contact</h2>
+    <p>For privacy questions, contact Gradient Vault through the <a href="https://github.com/GradientVault/gradientvault.github.io/issues">project issue tracker</a>. Please avoid posting personal information in public issues.</p>
+  </article>
+</ToolPage>
+<style>
+  .privacy-copy { max-width: 75ch; margin: auto; line-height: 1.65; }
+  .privacy-copy h2 { margin-top: 24px; }
+  .privacy-copy a { text-decoration: underline; }
+</style>
