@@ -12,3 +12,4 @@
 @media(max-width:820px){.brand .logo-light,[data-theme=dark] .brand .logo-dark{display:none}.brand .brand-icon{display:block;width:32px}}
 
 @media(max-width:580px){.site-header .theme{display:inline-block;width:30px}.site-header nav{min-width:0}.site-header .create-link{display:inline-block;white-space:nowrap}}
+.theme-icon { display: inline-block; width: 13px; height: 13px; vertical-align: middle; border: 1px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }

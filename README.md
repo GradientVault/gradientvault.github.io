@@ -1,43 +1,21 @@
-# Astro Starter Kit: Minimal
+# Gradient Vault
+
+[Browse Gradient Vault](https://gradientvault.github.io/) · [Create a gradient](https://gradientvault.github.io/create/)
+
+Gradient Vault is a free collection of 306 CSS gradients for websites, interfaces, and artwork. The catalog includes linear and radial blends, from deep blue and violet to soft peach, coral, mint, and warm amber. Explore by gradient type or color mood to find a starting point for a hero background, card, or illustration.
+
+## What you can do
+
+- **Browse and compare.** Explore linear and radial gradients and follow color-matched suggestions on each gradient page.
+- **Copy CSS or download PNG.** Each gradient has its own shareable page with a copyable CSS declaration and a 1920 × 1080 PNG export.
+- **Make it yours.** Open any gradient in the editor, adjust its angle, add up to eight colors, move the color stops, or reverse the blend.
+- **Save favorites.** Like gradients and find them again in the catalog. Shared counts use Firebase Realtime Database when configured.
+
+## Run locally
 
 ```sh
-npm create astro@latest -- --template minimal
+npm ci
+npm run dev -- --background
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+`npm run build` generates the static site in `dist/`. GitHub Actions builds and deploys it to GitHub Pages. See [Firebase setup](FIREBASE.md) for shared likes and [.env.example](.env.example) for the public build variables.

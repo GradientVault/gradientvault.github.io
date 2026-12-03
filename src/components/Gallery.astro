@@ -9,8 +9,14 @@ const collection = kind === 'all' ? catalog : catalog.filter(gradient => gradien
 const pages = Math.ceil(collection.length / pageSize);
 const visible = collection.slice((page - 1) * pageSize, page * pageSize);
 const heading = kind === 'all' ? 'Free CSS gradients' : kind === 'linear' ? 'Linear CSS gradients' : 'Radial CSS gradients';
-const title = `${collection.length} ${heading}${page > 1 ? ` · Page ${page}` : ''} | Gradient Vault`;
-const description = `Browse ${collection.length} ${kind === 'all' ? 'linear and radial' : kind} CSS gradients. Copy the CSS or individual HEX colors for your next project.`;
+const home = kind === 'all' && page === 1;
+const title = home ? 'Free CSS Gradients & Generator | Gradient Vault' : `${heading}${page > 1 ? ` | Page ${page}` : ''} | Gradient Vault`;
+const description = `Explore ${collection.length} ${kind === 'all' ? 'linear and radial' : kind} CSS gradients. Copy ready-to-use CSS, download PNGs, or customize a blend in the gradient generator.`;
+const introduction = kind === 'linear'
+  ? 'Browse color blends that run along a straight line. Use them for wide backgrounds and banners, or adjust the angle in the editor.'
+  : kind === 'radial'
+    ? 'Browse color blends that spread out from a point. Use them for glows and highlights, or adjust the color stops in the editor.'
+    : description;
 const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
 ---
 <!doctype html>
@@ -31,7 +37,7 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
 <SiteHeader {kind} catalog />
 <main class="shell">
  <section class="gallery" aria-labelledby="title">
-  <h1 id="title">{heading}</h1><p class="catalog-intro">{description}</p>
+  <h1 id="title">{heading}</h1><p class="catalog-intro">{introduction}</p>
   <div class="grid" data-kind={kind} data-page={page} data-pages={pages}>
   {visible.map(gradient => <Card {gradient} />)}
   </div>
@@ -44,6 +50,14 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
 <div class="empty" hidden><h2>No matching gradients</h2><p>Try another filter or save a gradient with the heart button.</p><button id="reset-filters">Browse gradients</button></div>
  </section>
  <aside><div class="side-inner"><div class="tip"><kbd>CSS</kbd><p><strong>Open a gradient.</strong><br>Copy its CSS or download a PNG.</p></div><div class="moods"><label>Find a color mood</label><div>{['all','blue','pink','green','warm','dark'].map((x,i)=><button class:list={i===0&&'is-active'} data-mood={x}><i class={x}></i>{x[0].toUpperCase()+x.slice(1)}</button>)}</div></div></div></aside>
+{home && <section class="catalog-guide" aria-labelledby="guide-title">
+  <h2 id="guide-title">Find a gradient for your next project</h2>
+  <p>Explore color blends for website backgrounds, buttons, cards, and artwork. Start with a color filter to narrow the collection, then open a gradient to see its HEX colors and find similar combinations.</p>
+  <h3>Linear and radial gradients</h3>
+  <p><a href="/gradients/linear/">Linear gradients</a> blend colors along an angle and work well across wide sections. <a href="/gradients/radial/">Radial gradients</a> spread outward from a point, making them useful for glows and soft highlights.</p>
+  <h3>Copy, download, or customize</h3>
+  <p>Copy a gradient’s CSS to use it as a background on the web, or download a 1920 × 1080 PNG for a design tool. In the <a href="/create/">CSS gradient generator</a>, you can adjust the angle and move individual color stops while watching the preview update.</p>
+</section>}
 </main><div class="toast" role="status">CSS copied</div>
 <SiteFooter />
 <script>
@@ -168,4 +182,10 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
    if (catalogLoaded && (filter === 'liked' || filter === 'popular')) apply();
  });
 </script>
+<style>
+  .catalog-guide { grid-column: 1; max-width: 70ch; padding: 24px 0 4px; color: var(--muted); line-height: 1.6; }
+  .catalog-guide :is(h2, h3) { margin-bottom: 6px; color: var(--text); line-height: 1.3; }
+  .catalog-guide p { margin: 0 0 16px; }
+  .catalog-guide a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
 </body></html>

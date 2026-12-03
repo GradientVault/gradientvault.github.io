@@ -5,6 +5,7 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
 ---
 <ToolPage galleryLayout kind="create" title="CSS Gradient Generator" description="Build linear and radial CSS gradients with custom colors, stops and angles. Preview your gradient and copy the CSS.">
   <h1 class="generator-title">CSS Gradient Generator</h1>
+  <p class="generator-intro">Choose a gradient type, then add colors and set where each one appears. A stop at 0% starts the blend, while a stop at 100% ends it. Copy the CSS to use the result on your site.</p>
   <div class="tool-panel tool-preview">
     <div id="preview" class="sample" style={`background:${initial}`} role="img" aria-label="Gradient preview"></div>
   </div>
@@ -35,10 +36,11 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
 <style is:global>
   .detail-shell:has(.generator-title) { row-gap: 14px; }
   .generator-title { grid-column: 1 / -1; }
+  .generator-intro { grid-column: 1 / -1; max-width: 70ch; color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
   .tool-shell .generator-title { margin: 0 0 8px; }
   .stop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   @media(max-width:820px) {
-    .generator-title + .tool-preview, .generator-title ~ .tool-panel { margin-bottom: 14px; }
+    .generator-title ~ .tool-panel { margin-bottom: 14px; }
   }
   .controls,.stop { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; }
   .controls label,.stop label { display:inline-flex; align-items:center; gap:6px; }

@@ -9,7 +9,7 @@ const { kind, catalog = false } = Astro.props;
 {catalog && <><button class="nav-item" data-filter="popular">Popular</button><button class="nav-item" data-filter="random">Random</button></>}
 <a class:list={['nav-item', 'create-link', kind === 'create' && 'is-active']} href="/create/">Create</a>
 </nav>
- <div class="actions"><button class="theme" aria-label="Toggle theme">◐</button>{catalog && <button class="likes" data-filter="liked"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Likes</span><b>0</b></button>}</div>
+ <div class="actions"><button class="theme" aria-label="Toggle theme"><span class="theme-icon" aria-hidden="true"></span></button>{catalog && <button class="likes" data-filter="liked"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Likes</span><b>0</b></button>}</div>
 </header>
 <script is:inline>
   const themeRoot = document.documentElement;
