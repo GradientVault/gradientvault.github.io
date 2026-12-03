@@ -1,0 +1,173 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import CopyCss from '../../components/CopyCss.astro';
+import { catalog, cssFor, gradientUrl, catalogUrl } from '../../lib/catalog.js';
+export function getStaticPaths() {
+  return catalog.map(gradient => ({
+    params: { slug: gradientUrl(gradient).split('/')[2] },
+    props: { gradient },
+  }));
+}
+const { gradient } = Astro.props;
+const colors = gradient.colors.join(', ');
+const css = cssFor(gradient);
+const params = new URLSearchParams({ type: gradient.type, angle: String(gradient.angle), colors });
+const rgb = color => [1, 3, 5].map(start => parseInt(color.slice(start, start + 2), 16));
+const palette = gradient.colors.map(rgb);
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const nearest = (from, to) => from.reduce((sum, color) =>
+  sum + Math.min(...to.map(other => distance(color, other))), 0) / from.length;
+const related = catalog.filter(item => item.id !== gradient.id).map(item => {
+  const candidate = item.colors.map(rgb);
+  return { item, score: nearest(palette, candidate) + nearest(candidate, palette) };
+}).sort((a, b) => a.score - b.score).slice(0, 6);
+---
+<ToolPage galleryLayout title={gradient.name + ' CSS Gradient'} description={`Preview ${gradient.name}, a ${gradient.type} CSS gradient with ${colors}. Copy the CSS or customize it in the gradient generator.`}>
+  <div class="detail-main">
+  <section class="tool-panel tool-preview detail-card" aria-label="Gradient preview">
+      <div class="detail-sample">
+        <div class="sample" style={`background:${css}`} role="img" aria-label={`${gradient.type} gradient using ${colors}`}></div>
+        <button class="copy-overlay" type="button" data-css={`background: ${css};`}>Copy Gradient Code</button>
+      </div>
+      <div class="palette" aria-label="Gradient colors">
+        {gradient.colors.map(color => <code><i style={`--swatch:${color}`} aria-hidden="true"></i>{color}</code>)}
+      </div>
+    <div class="detail-actions">
+      <button class="like" id="detail-like" type="button" aria-label="Like gradient" aria-pressed="false" data-id={gradient.id} data-count={gradient.likes}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        <span>{gradient.likes}</span>
+      </button>
+      <span id="like-status" role="status"></span>
+      <CopyCss compact value={`background: ${css};`} />
+      <button class="tool-link" id="download-png" data-type={gradient.type} data-angle={gradient.angle} data-colors={JSON.stringify(gradient.colors)} data-filename={Astro.params.slug}>Download PNG</button>
+      <span id="png-status" role="status"></span>
+    </div>
+  </section>
+  <section class="related" aria-labelledby="related-title">
+    <h2 id="related-title">Similar gradients</h2>
+    <div class="related-grid">
+      {related.map(({ item }) => (
+        <a class="card related-card" href={gradientUrl(item)}>
+          <span class="related-preview" style={`background:${cssFor(item)}`} aria-hidden="true"></span>
+          <span class="related-name">{item.name}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+  </div>
+  <aside class="detail-sidebar">
+    <div class="tool-panel">
+      <a class="crumb" href={catalogUrl(gradient.type, 1)}>Browse {gradient.type} gradients</a>
+      <h1>{gradient.name}</h1>
+      <p>{gradient.type === 'linear' ? `Linear gradient · ${gradient.angle}°` : 'Radial gradient'}</p>
+      <a class="tool-link" href={`/create/?${params}`}>Edit in the gradient generator</a>
+    </div>
+  </aside>
+</ToolPage>
+<style>
+  .detail-main { min-width: 0; }
+  .related { margin-top: 26px; }
+  .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 12px; }
+  .related-card { display: block; }
+  .related-card:hover .related-name { text-decoration: underline; }
+  .related-preview { display: block; aspect-ratio: 16 / 9; }
+  .related-name { display: block; padding: 10px 12px; font-size: .875rem; }
+  .detail-sample { position: relative; }
+  .detail-sample .copy-overlay {
+    position: absolute;
+    inset: auto auto 10px 10px;
+    background: #13151def;
+    color: white;
+    border-color: #ffffff55;
+  }
+  @media (hover: hover) {
+    .copy-overlay { opacity: 0; }
+    .detail-sample:hover .copy-overlay, .copy-overlay:focus-visible { opacity: 1; }
+  }
+</style>
+<script>
+  import { isLiked, likeCount, toggleLike, observeLikes } from '../../lib/likes.js';
+  const like = document.querySelector<HTMLButtonElement>('#detail-like')!;
+  const likeId = Number(like.dataset.id);
+  function showLikes() {
+    const liked = isLiked(likeId);
+    like.classList.toggle('on', liked);
+    like.setAttribute('aria-pressed', String(liked));
+    like.setAttribute('aria-label', liked ? 'Unlike gradient' : 'Like gradient');
+    like.querySelector('span')!.textContent = String(likeCount(likeId));
+  }
+  showLikes();
+  observeLikes(showLikes);
+  const likeStatus = document.querySelector('#like-status')!;
+  like.addEventListener('click', async () => {
+    like.disabled = true;
+    likeStatus.textContent = '';
+    try {
+      await toggleLike(likeId);
+    } catch {
+      likeStatus.textContent = 'Could not save your like. Try again.';
+    } finally {
+      like.disabled = false;
+    }
+  });
+  const copy = document.querySelector<HTMLButtonElement>('.copy-overlay')!;
+  const copyStatus = document.querySelector<HTMLElement>('.detail-actions gradient-copy [role="status"]')!;
+  let resetCopy: ReturnType<typeof setTimeout>;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.css!);
+      copy.textContent = 'Copied';
+      copyStatus.textContent = 'Copied';
+      clearTimeout(resetCopy);
+      resetCopy = setTimeout(() => {
+        copy.textContent = 'Copy Gradient Code';
+        if (copyStatus.textContent === 'Copied') copyStatus.textContent = '';
+      }, 1800);
+    } catch {
+      const code = document.querySelector<HTMLTextAreaElement>('.detail-actions textarea')!;
+      code.focus();
+      code.select();
+      copyStatus.textContent = 'CSS selected. Copy it with Ctrl+C or Cmd+C.';
+    }
+  });
+  const button = document.querySelector<HTMLButtonElement>('#download-png')!;
+  const status = document.querySelector('#png-status')!;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1920;
+      canvas.height = 1080;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Canvas unavailable');
+      const { width, height } = canvas;
+      const radians = Number(button.dataset.angle) * Math.PI / 180;
+      const dx = Math.sin(radians);
+      const dy = -Math.cos(radians);
+      const extent = (Math.abs(dx) * width + Math.abs(dy) * height) / 2;
+      const gradient = button.dataset.type === 'radial'
+        ? context.createRadialGradient(0, 0, 0, 0, 0, Math.hypot(width, height))
+        : context.createLinearGradient(width / 2 - dx * extent, height / 2 - dy * extent,
+          width / 2 + dx * extent, height / 2 + dy * extent);
+      const colors: string[] = JSON.parse(button.dataset.colors!);
+      colors.forEach((color, index) => gradient.addColorStop(index / (colors.length - 1), color));
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
+      const image = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!image) throw new Error('PNG unavailable');
+      const url = URL.createObjectURL(image);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = button.dataset.filename + '.png';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = 'PNG ready';
+    } catch {
+      status.textContent = 'Could not export the PNG. Please try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

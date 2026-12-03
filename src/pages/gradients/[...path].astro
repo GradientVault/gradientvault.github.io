@@ -1,0 +1,11 @@
+---
+import Gallery from '../../components/Gallery.astro';
+import { catalogRoutes } from '../../lib/catalog.js';
+export function getStaticPaths() {
+  return catalogRoutes.filter(route => route.url !== '/').map(route => ({
+    params: { path: route.url.slice('/gradients/'.length, -1) },
+    props: { kind: route.kind, page: route.page },
+  }));
+}
+---
+<Gallery {...Astro.props} />

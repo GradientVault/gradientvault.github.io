@@ -1,0 +1,28 @@
+---
+import { catalogUrl } from '../lib/catalog.js';
+const { kind, catalog = false } = Astro.props;
+---
+<header class="site-header">
+ <a class="brand" href="/" aria-label="Gradient Vault home"><img class="logo-light" src="/brand/logo-light.png" alt=""><img class="logo-dark" src="/brand/logo-dark.png" alt=""><img class="brand-icon" src="/brand/favicon.png" alt=""></a>
+ <nav aria-label="Gradient collections">
+{['all','linear','radial'].map((key,i) => <a class:list={['nav-item',key===kind&&'is-active']} href={catalogUrl(key,1)}>{['New','Linear','Radial'][i]}</a>)}
+{catalog && <><button class="nav-item" data-filter="popular">Popular</button><button class="nav-item" data-filter="random">Random</button></>}
+<a class:list={['nav-item', 'create-link', kind === 'create' && 'is-active']} href="/create/">Create</a>
+</nav>
+ <div class="actions"><button class="theme" aria-label="Toggle theme">◐</button>{catalog && <button class="likes" data-filter="liked"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>Likes</span><b>0</b></button>}</div>
+</header>
+<script is:inline>
+  const themeRoot = document.documentElement;
+  const savedTheme = localStorage.getItem('gv-theme');
+  themeRoot.dataset.theme = savedTheme === 'light' || savedTheme === 'dark'
+    ? savedTheme
+    : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const themeButton = document.querySelector('.site-header .theme');
+  themeButton.setAttribute('aria-pressed', String(themeRoot.dataset.theme === 'dark'));
+  themeButton.addEventListener('click', () => {
+    const dark = themeRoot.dataset.theme !== 'dark';
+    themeRoot.dataset.theme = dark ? 'dark' : 'light';
+    localStorage.setItem('gv-theme', themeRoot.dataset.theme);
+    themeButton.setAttribute('aria-pressed', String(dark));
+  });
+</script>

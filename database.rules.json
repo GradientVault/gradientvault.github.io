@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "gradientLikes": {
+      ".read": true,
+      "$gradient": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'anonymous' && $gradient.matches(/^([1-9]|[1-9][0-9]|[12][0-9][0-9]|30[0-6])$/)",
+          ".validate": "newData.val() === true"
+        }
+      }
+    }
+  }
+}

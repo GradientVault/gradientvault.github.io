@@ -1,0 +1,8 @@
+---
+import { cssFor, gradientUrl } from '../lib/catalog.js';
+const { gradient: g } = Astro.props;
+---
+<article class="card" data-moods={'moods' in g ? g.moods : ''} data-id={g.id} data-type={g.type} data-likes={g.likes} data-fresh={g.fresh}>
+   <a class="preview" href={gradientUrl(g)} style={`background:${cssFor(g)}`} aria-label={`Open ${g.name}`}><span class="copy">View gradient</span></a>
+   <div class="meta"><div><h2><a href={gradientUrl(g)}>{g.name}</a></h2><div class="swatches">{g.colors.map(c=><button class="swatch" data-color={c} style={`--c:${c}`} title={`Copy ${c}`}>{c}</button>)}</div></div><button class="like" aria-label={`Like ${g.name}`}><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l8.9 8.8 8.8-8.8a5.5 5.5 0 0 0 0-7.8Z"/></svg><span>{g.likes}</span></button></div>
+  </article>

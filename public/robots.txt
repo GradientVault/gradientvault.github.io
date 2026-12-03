@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /catalog-fragment/
+Sitemap: https://gradientvault.github.io/sitemap.xml

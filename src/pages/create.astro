@@ -1,0 +1,115 @@
+---
+import ToolPage from '../components/ToolPage.astro';
+import CopyCss from '../components/CopyCss.astro';
+const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
+---
+<ToolPage galleryLayout kind="create" title="CSS Gradient Generator" description="Build linear and radial CSS gradients with custom colors, stops and angles. Preview your gradient and copy the CSS.">
+  <h1 class="generator-title">CSS Gradient Generator</h1>
+  <div class="tool-panel tool-preview">
+    <div id="preview" class="sample" style={`background:${initial}`} role="img" aria-label="Gradient preview"></div>
+  </div>
+  <section class="tool-panel">
+  <h2>Gradient settings</h2>
+  <div class="controls">
+    <label>Type <select id="type"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
+    <label id="angle-control">Angle <input id="angle" type="range" min="0" max="360" value="135"> <output id="degrees" for="angle">135°</output></label>
+  </div>
+  <fieldset>
+    <legend>Color stops</legend>
+    <div id="stops"></div>
+    <div class="stop-actions">
+      <button id="add" type="button">Add color</button>
+      <button id="reverse" type="button">Reverse</button>
+    </div>
+  </fieldset>
+  <CopyCss value={`background: ${initial};`} />
+  </section>
+  <template id="stop-row">
+    <div class="stop">
+      <label>Color <input type="color"></label>
+      <label>Position <input type="number" min="0" max="100" step="1">%</label>
+      <button type="button">Remove</button>
+    </div>
+  </template>
+</ToolPage>
+<style is:global>
+  .detail-shell:has(.generator-title) { row-gap: 14px; }
+  .generator-title { grid-column: 1 / -1; }
+  .tool-shell .generator-title { margin: 0 0 8px; }
+  .stop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media(max-width:820px) {
+    .generator-title + .tool-preview, .generator-title ~ .tool-panel { margin-bottom: 14px; }
+  }
+  .controls,.stop { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; }
+  .controls label,.stop label { display:inline-flex; align-items:center; gap:6px; }
+  .controls input[type=range] { width:min(130px,35vw); }
+  .stop input[type=number] { width:4rem; }
+  fieldset { margin: 16px 0; border:1px solid #80808066; border-radius:12px; }
+</style>
+<script>
+  const type = document.querySelector<HTMLSelectElement>('#type')!;
+  const angle = document.querySelector<HTMLInputElement>('#angle')!;
+  const angleControl = document.querySelector<HTMLElement>('#angle-control')!;
+  const degrees = document.querySelector<HTMLOutputElement>('#degrees')!;
+  const preview = document.querySelector<HTMLElement>('#preview')!;
+  const output = document.querySelector<HTMLTextAreaElement>('gradient-copy textarea')!;
+  const container = document.querySelector<HTMLElement>('#stops')!;
+  const template = document.querySelector<HTMLTemplateElement>('#stop-row')!;
+  const add = document.querySelector<HTMLButtonElement>('#add')!;
+  const maxStops = 8;
+
+  function readStops() {
+    return Array.from(container.children, row => ({
+      color: row.querySelector<HTMLInputElement>('input[type=color]')!.value,
+      position: Math.min(100, Math.max(0, Number(row.querySelector<HTMLInputElement>('input[type=number]')!.value))),
+    }));
+  }
+
+  function update() {
+    const radial = type.value === 'radial';
+    angleControl.hidden = radial;
+    degrees.value = angle.value + '°';
+    const stops = readStops().sort((a, b) => a.position - b.position);
+    const geometry = radial ? 'circle at top left' : angle.value + 'deg';
+    const colors = stops.map(({ color, position }) => color + ' ' + position + '%').join(', ');
+    const gradient = type.value + '-gradient(' + geometry + ', ' + colors + ')';
+    preview.style.background = gradient;
+    output.value = 'background: ' + gradient + ';';
+    add.disabled = stops.length >= maxStops;
+    container.querySelectorAll('button').forEach(button => { button.disabled = stops.length <= 2; });
+  }
+
+  function appendStop(color: string, position: number) {
+    const row = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    row.querySelector<HTMLInputElement>('input[type=color]')!.value = color;
+    row.querySelector<HTMLInputElement>('input[type=number]')!.value = String(position);
+    row.querySelector('button')!.addEventListener('click', () => {
+      row.remove();
+      update();
+    });
+    container.append(row);
+  }
+
+  const params = new URLSearchParams(location.search);
+  type.value = params.get('type') === 'radial' ? 'radial' : 'linear';
+  angle.value = params.get('angle') ?? '135';
+  const preset = (params.get('colors') ?? '').split(',').map(color => color.trim());
+  const colors = preset.length >= 2 && preset.length <= maxStops && preset.every(color => /^#[0-9a-f]{6}$/i.test(color))
+    ? preset : ['#3478f6', '#ff5a7a'];
+  colors.forEach((color, index) => appendStop(color, Math.round(100 * index / (colors.length - 1))));
+  container.addEventListener('input', update);
+  type.addEventListener('change', update);
+  angle.addEventListener('input', update);
+  add.addEventListener('click', () => {
+    appendStop('#8b5cf6', 50);
+    update();
+    container.lastElementChild?.querySelector('input')?.focus();
+  });
+  document.querySelector('#reverse')!.addEventListener('click', () => {
+    const stops = readStops().reverse();
+    container.replaceChildren();
+    stops.forEach(({ color, position }) => appendStop(color, 100 - position));
+    update();
+  });
+  update();
+</script>

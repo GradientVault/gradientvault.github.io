@@ -1,0 +1,171 @@
+---
+import './site.css';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import Card from './GradientCard.astro';
+import { catalog, catalogUrl, pageSize } from '../lib/catalog.js';
+const { kind = 'all', page = 1 } = Astro.props;
+const collection = kind === 'all' ? catalog : catalog.filter(gradient => gradient.type === kind);
+const pages = Math.ceil(collection.length / pageSize);
+const visible = collection.slice((page - 1) * pageSize, page * pageSize);
+const heading = kind === 'all' ? 'Free CSS gradients' : kind === 'linear' ? 'Linear CSS gradients' : 'Radial CSS gradients';
+const title = `${collection.length} ${heading}${page > 1 ? ` · Page ${page}` : ''} | Gradient Vault`;
+const description = `Browse ${collection.length} ${kind === 'all' ? 'linear and radial' : kind} CSS gradients. Copy the CSS or individual HEX colors for your next project.`;
+const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content={description}>
+<link rel="canonical" href={canonical}>
+<link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Gradient Vault">
+<meta property="og:title" content={title}><meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}><meta property="og:image" content={new URL('/brand/social.png', Astro.site).href}>
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gradient Vault logo"><meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<SiteHeader {kind} catalog />
+<main class="shell">
+ <section class="gallery" aria-labelledby="title">
+  <h1 id="title">{heading}</h1><p class="catalog-intro">{description}</p>
+  <div class="grid" data-kind={kind} data-page={page} data-pages={pages}>
+  {visible.map(gradient => <Card {gradient} />)}
+  </div>
+  <button id="load-more" class="nav-item is-active" style="margin:24px auto;display:block" hidden>Show more gradients</button>
+  {(kind !== 'all' || page !== 1) && <nav class="pagination" aria-label="Catalog pages">
+{page > 1 && <a href={catalogUrl(kind,page-1)}>Previous</a>}
+<span>Page {page} of {pages}</span>
+{page < pages && <a rel="next" href={catalogUrl(kind,page+1)}>Next</a>}
+</nav>}
+<div class="empty" hidden><h2>No matching gradients</h2><p>Try another filter or save a gradient with the heart button.</p><button id="reset-filters">Browse gradients</button></div>
+ </section>
+ <aside><div class="side-inner"><div class="tip"><kbd>CSS</kbd><p><strong>Open a gradient.</strong><br>Copy its CSS or download a PNG.</p></div><div class="moods"><label>Find a color mood</label><div>{['all','blue','pink','green','warm','dark'].map((x,i)=><button class:list={i===0&&'is-active'} data-mood={x}><i class={x}></i>{x[0].toUpperCase()+x.slice(1)}</button>)}</div></div></div></aside>
+</main><div class="toast" role="status">CSS copied</div>
+<SiteFooter />
+<script>
+ import { isLiked, likeCount, toggleLike, observeLikes } from '../lib/likes.js';
+ import { savedCount } from '../lib/likes.js';
+ let cards=[...document.querySelectorAll('.card')];
+ const grid=document.querySelector('.grid'),empty=document.querySelector('.empty'),toast=document.querySelector('.toast');let filter='new',mood='all';
+ const moods={blue:[1,2,3,10,14,17,18],pink:[3,4,7,11,13,15,18],green:[5,12,16],warm:[4,6,8,13,16],dark:[2,3,6,9,12,15,18]};
+ function note(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>toast.classList.remove('show'),1600)}
+ async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}note(msg)}
+ function sync() {
+   for (const card of cards) {
+     const button = card.querySelector('.like');
+     const id = Number(card.dataset.id);
+     const active = isLiked(id);
+     button.classList.toggle('on', active);
+     button.setAttribute('aria-pressed', String(active));
+     button.querySelector('span').textContent = String(likeCount(id));
+   }
+   document.querySelector('.likes b').textContent = String(savedCount());
+ }
+ const loadMore = document.querySelector('#load-more');
+ const pageSize = 24;
+ let limit = pageSize;
+ let offset = (Number(grid.dataset.page) - 1) * pageSize;
+ let catalogLoaded = false;
+ let randomOrder = [...cards];
+ let catalogRequest;
+ function loadCatalog() {
+   catalogRequest ??= fetch('/catalog-fragment/').then(async response => {
+     if (!response.ok) throw new Error('Catalog unavailable');
+     const template = document.createElement('template');
+     template.innerHTML = await response.text();
+     const kind = grid.dataset.kind;
+     cards = [...template.content.querySelectorAll('.card')].filter(card => kind === 'all' || card.dataset.type === kind);
+     grid.replaceChildren(...cards);
+     catalogLoaded = true;
+     sync();
+   }).catch(error => {
+     catalogRequest = undefined;
+     throw error;
+   });
+   return catalogRequest;
+ }
+ async function withCatalog(action) {
+   try {
+     await loadCatalog();
+     action();
+   } catch {
+     note('Could not load gradients. Try again or use the page links.');
+   }
+ }
+ function apply() {
+   const order = filter === 'random' ? randomOrder : [...cards];
+   if (filter === 'popular') order.sort((a, b) => likeCount(Number(b.dataset.id)) - likeCount(Number(a.dataset.id)));
+   let matches = 0;
+   for (const card of order) {
+     const id = Number(card.dataset.id);
+     const typeMatches = !['linear', 'radial'].includes(filter) || card.dataset.type === filter;
+     const savedMatches = filter !== 'liked' || isLiked(id);
+     const colorMatches = mood === 'all' || card.dataset.moods.split(' ').includes(mood) || moods[mood].includes(id);
+     const matchesFilters = typeMatches && savedMatches && colorMatches;
+     card.hidden = !matchesFilters || matches < offset || matches >= offset + limit;
+     if (matchesFilters) matches++;
+   }
+   grid.append(...order);
+   grid.hidden = matches === 0;
+   empty.hidden = matches > 0;
+   loadMore.hidden = matches <= offset + limit;
+ }
+ loadMore.hidden = Number(grid.dataset.page) >= Number(grid.dataset.pages);
+ loadMore.addEventListener('click', () => withCatalog(() => {
+   limit += pageSize;
+   apply();
+ }));
+ document.querySelector('#reset-filters').addEventListener('click', () => {
+   window.location.href = '/';
+ });
+ document.addEventListener('click', async event => {
+   const button = event.target instanceof Element ? event.target.closest('button') : null;
+   if (!button) return;
+   const { filter: nextFilter, mood: nextMood, color } = button.dataset;
+   if (nextFilter || nextMood) {
+     withCatalog(() => {
+       offset = 0;
+       limit = pageSize;
+       if (nextFilter) {
+         filter = nextFilter;
+         if (filter === 'random') {
+           randomOrder = [...cards];
+           for (let index = randomOrder.length - 1; index > 0; index--) {
+             const swap = Math.floor(Math.random() * (index + 1));
+             [randomOrder[index], randomOrder[swap]] = [randomOrder[swap], randomOrder[index]];
+           }
+         }
+         document.querySelectorAll('[data-filter]').forEach(control => control.classList.toggle('is-active', control === button));
+       }
+       if (nextMood) {
+         mood = nextMood;
+         document.querySelectorAll('[data-mood]').forEach(control => control.classList.toggle('is-active', control === button));
+       }
+       apply();
+     });
+     return;
+   }
+   if (color) copy(color, color + ' copied');
+   if (button.matches('.like')) {
+     const id = Number(button.closest('.card').dataset.id);
+     button.disabled = true;
+     try {
+       await toggleLike(id);
+     } catch {
+       note('Could not save your like. Try again.');
+     } finally {
+       button.disabled = false;
+     }
+   }
+ });
+ sync();
+ observeLikes(() => {
+   sync();
+   if (catalogLoaded && (filter === 'liked' || filter === 'popular')) apply();
+ });
+</script>
+</body></html>

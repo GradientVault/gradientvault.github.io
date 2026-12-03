@@ -1,0 +1,6 @@
+---
+import Card from '../components/GradientCard.astro';
+import { catalog } from '../lib/catalog.js';
+export const partial = true;
+---
+{catalog.map(gradient => <Card {gradient} />)}

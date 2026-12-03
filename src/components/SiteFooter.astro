@@ -1,0 +1,51 @@
+---
+import { catalogUrl } from '../lib/catalog.js';
+---
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <a class="footer-brand" href="/">
+        <img src="/brand/favicon.png" width="28" height="28" alt="">
+        Gradient Vault
+      </a>
+      <p>Free CSS gradients for your next project.</p>
+    </div>
+    <nav aria-label="Browse gradients">
+      <h2>Explore</h2>
+      <a href={catalogUrl('linear', 1)}>Linear gradients</a>
+      <a href={catalogUrl('radial', 1)}>Radial gradients</a>
+    </nav>
+    <nav aria-label="Color tools and resources">
+      <h2>Tools & resources</h2>
+      <a href="/create/">CSS gradient generator</a>
+      <a href="https://palette-vault.com/">Palette Vault</a>
+    </nav>
+  </div>
+</footer>
+<style>
+  .site-footer {
+    margin-top: 40px;
+    padding: 0;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    font-size: .875rem;
+  }
+  .footer-inner {
+    max-width: 1540px;
+    margin-inline: auto;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .footer-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 760; }
+  .footer-brand img { border-radius: 7px; }
+  nav { display: grid; align-content: start; justify-items: start; gap: 6px; }
+  h2 { margin: 0 0 3px; font-size: inherit; color: var(--text); }
+  p { margin: 8px 0 0; }
+  a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 580px) {
+    .footer-inner { padding: 20px 14px; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+    .footer-inner > div { grid-column: 1 / -1; }
+  }
+</style>

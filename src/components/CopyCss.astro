@@ -1,0 +1,27 @@
+---
+const { value, compact = false } = Astro.props;
+---
+<gradient-copy>
+  {compact ? <textarea aria-label="CSS" readonly rows="3" tabindex="-1">{value}</textarea> : <label>CSS <textarea readonly rows="3">{value}</textarea></label>}
+  <button type="button">Copy CSS</button>
+  <span role="status"></span>
+</gradient-copy>
+<script>
+  class GradientCopy extends HTMLElement {
+    connectedCallback() {
+      const output = this.querySelector('textarea')!;
+      const status = this.querySelector('[role="status"]')!;
+      this.querySelector('button')!.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(output.value);
+          status.textContent = 'CSS copied';
+        } catch {
+          output.focus();
+          output.select();
+          status.textContent = 'CSS selected. Copy it with Ctrl+C or Cmd+C.';
+        }
+      });
+    }
+  }
+  customElements.define('gradient-copy', GradientCopy);
+</script>
