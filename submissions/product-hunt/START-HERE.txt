@@ -1,0 +1,31 @@
+GRADIENT VAULT | WEBSITE SUBMISSION KIT
+
+Product: Gradient Vault
+Website: https://gradientvault.github.io/
+Live editor: https://gradientvault.github.io/create/
+Source: https://github.com/GradientVault/gradientvault.github.io
+Language: English
+Platform: Web
+Pricing: Free
+
+PRODUCT-HUNT.txt contains the launch fields and maker comment.
+DIRECTORY-COPY.txt contains reusable descriptions and directory fields.
+FEATURES-AND-SPECS.txt contains individual feature entries and an extended description.
+
+Upload media/logo-240.png as the thumbnail. Use these gallery images in order:
+1. media/01-catalog.jpg
+2. media/02-gradient.jpg
+3. media/03-generator.jpg
+
+The gallery uses real screenshots of the public website. It shows the catalog,
+the Electric Blue detail page, and the live gradient generator.
+
+For Product Hunt, start at https://www.producthunt.com/posts/new and check
+whether Gradient Vault already has a product page before creating a new entry.
+Select Maker, add your own profile, and confirm the available launch topics
+in the editor. For generic directories, use the direct website URL and the
+description that fits the field limit. Use your own public support email only
+where the form requires one.
+
+Product Hunt field and image guidance:
+https://help.producthunt.com/en/articles/17834537-4-build-your-product-page

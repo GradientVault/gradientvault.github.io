@@ -1,0 +1,29 @@
+NAME
+Gradient Vault
+
+WEBSITE
+https://gradientvault.github.io/
+
+TAGLINE
+Browse, copy, and create CSS gradients for free
+
+DESCRIPTION
+Find the right gradient for your next website or design. Browse 306 linear and radial gradients by type or color mood, then copy the CSS or download a 1920 × 1080 PNG. Open any preset in the live editor to change its colors, stops, and angle. Free to use in your browser without signing up.
+
+PRICING
+Free
+
+SUGGESTED TOPICS
+Design Tools, Developer Tools, Web Design. Choose the closest available topics in the launch editor.
+
+MAKER COMMENT
+Hi Product Hunt! I built Gradient Vault for the moment when a design needs a gradient and you want a starting point you can actually use.
+
+There are 306 linear and radial gradients to browse. Open one to copy the CSS, download a PNG, or take it into the editor and make it your own. You can tweak the angle, move color stops, and see the blend update as you work.
+
+I’d love to know how you look for gradients. Do you usually start with a mood, a brand color, or a specific component? What would make this collection more useful for your next project?
+
+GALLERY ALT TEXT
+01-catalog.jpg: Gradient Vault catalog showing linear and radial CSS gradients with color filters.
+02-gradient.jpg: Electric Blue gradient preview with HEX colors and buttons to copy CSS and download PNG.
+03-generator.jpg: Gradient editor with a live preview, angle slider, and editable color stops.

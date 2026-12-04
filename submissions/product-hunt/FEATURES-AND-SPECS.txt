@@ -1,0 +1,22 @@
+FEATURES AND SPECS
+
+Gradient Library: Browse 306 ready-to-use linear and radial CSS gradients.
+Color Filters: Find blends by gradient type or color mood, including blue, pink, green, warm, and dark.
+Copy CSS: Copy the background declaration for any preset directly from its detail page.
+HEX Color Codes: View the colors behind a gradient and copy individual HEX values from the catalog.
+PNG Downloads: Export any preset as a 1920 × 1080 PNG for design projects and presentations.
+Live Gradient Editor: Start from scratch or customize a preset with up to eight colors, adjustable stop positions, and an instant preview.
+Gradient Controls: Choose linear or radial, adjust the angle of a linear blend, or reverse the color sequence.
+Similar Gradients: Discover six related gradients on each preset page, selected by color similarity.
+Shareable Presets: Each gradient has a direct link you can send to a collaborator or save for later.
+Free Browser Access: Browse, edit, copy CSS, and download PNGs without creating an account.
+
+LONG DESCRIPTION
+
+Gradient Vault is a free CSS gradient library and editor for designers and developers. Use it when you need a background for a landing page, a soft highlight for a card, or a color blend to build a visual direction around. The library includes 306 linear and radial gradients, from deep blues and muted purples to bright peach, mint, and warm amber.
+
+Browse by gradient type or filter by color mood. Each preset has its own page with a large preview, HEX values, a copyable CSS background declaration, and six similar blends to compare. Download a 1920 × 1080 PNG if you need an image for a design file or presentation. Share the preset's link when you want someone else to see the exact blend.
+
+For a more specific result, open a preset in the live editor or start with a fresh blend. Choose a linear or radial gradient, adjust the angle for linear blends, and add up to eight colors. Set the position of each stop or reverse the color sequence while the preview updates. Once the blend looks right, copy the generated CSS and paste it into your project.
+
+The catalog and editor run in your browser. Browsing, editing, copying CSS, and downloading PNGs are free and require no sign-up.

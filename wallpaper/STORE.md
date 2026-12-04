@@ -37,6 +37,20 @@ The catalog and editor work offline. The app has no ads and requires no account.
 
 Browse solid colors and gradients, customize their colors, and set them as your home or lock screen wallpaper. Save your design as a PNG.
 
+**Closed testing release name**
+
+`0.1.0 (1) | First closed test`
+
+**Closed testing release notes**
+
+```text
+<en-US>
+First closed testing release of Gradient Vault Wallpapers.
+
+Choose from 64 solid colors and 306 gradients. Customize a design, set it as your home or lock screen wallpaper, or save a PNG.
+</en-US>
+```
+
 ## Graphics
 
 - [App icon](store-art/play-icon.png), 512 × 512 PNG.
@@ -73,10 +87,16 @@ Use JPEG or 24-bit PNG and upload at least two actual screenshots. On the Samsun
    .\gradlew.bat :app:bundleRelease
    ```
 
-3. Sign the bundle using this app’s upload key. For a package already registered in Play Console, use its existing key. For a new app, create and back up an upload key outside the repository and use Play App Signing. The commands below assume your keystore already exists and let Java prompt for the password:
+3. Sign the bundle using this app’s upload key. For a package already associated with an upload key in Play Console, use that key. If this is a new app and you want a dedicated upload key, choose a new path outside the repository and run:
 
    ```powershell
-   jarsigner -keystore "C:\path\to\wallpaper-upload.jks" -signedjar "app\build\outputs\bundle\release\wallpapers-signed.aab" "app\build\outputs\bundle\release\app-release.aab" wallpaper-upload
+   keytool -genkeypair -v -storetype PKCS12 -keystore "C:\path\to\wallpaper-upload.p12" -alias wallpaper-upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+   Back up the keystore privately. To sign and verify the AAB, run the commands below. Java prompts for the password:
+
+   ```powershell
+   jarsigner -keystore "C:\path\to\wallpaper-upload.p12" -signedjar "app\build\outputs\bundle\release\wallpapers-signed.aab" "app\build\outputs\bundle\release\app-release.aab" wallpaper-upload
    jarsigner -verify "app\build\outputs\bundle\release\wallpapers-signed.aab"
    ```
 

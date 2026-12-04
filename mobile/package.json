@@ -8,6 +8,9 @@
     "android": "expo run:android",
     "doctor": "npx expo-doctor"
   },
+  "devDependencies": {
+    "@react-native/metro-config": "0.86.3"
+  },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",

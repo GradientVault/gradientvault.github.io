@@ -1,0 +1,39 @@
+NAME
+Gradient Vault
+
+URL
+https://gradientvault.github.io/
+
+CATEGORY
+Design tools / Developer tools / Color and gradients
+
+KEYWORDS
+CSS gradients, gradient generator, linear gradients, radial gradients, color stops, gradient backgrounds, PNG export
+
+ONE-LINER (UNDER 80 CHARACTERS)
+Free CSS gradient library and editor with PNG downloads.
+
+SHORT DESCRIPTION (UNDER 160 CHARACTERS)
+Browse 306 linear and radial CSS gradients, copy their code, download PNGs, or edit colors and stops in the free live generator.
+
+MEDIUM DESCRIPTION (UNDER 260 CHARACTERS)
+Gradient Vault is a free collection of 306 CSS gradients. Browse by type or color mood, copy CSS or download a PNG, and open any preset in the live editor to adjust the angle, colors, and stops.
+
+LONG DESCRIPTION
+Gradient Vault helps designers and developers find and customize gradients for backgrounds, buttons, cards, and artwork. Browse 306 linear and radial presets, filter by color mood, or open a gradient to find related blends. Each preset has a shareable page with HEX colors, copyable CSS, and a 1920 × 1080 PNG download.
+
+The live gradient generator lets you edit a preset or create your own. Choose a linear or radial gradient, adjust the angle, add up to eight colors, and move individual stops while the preview updates. The website is free and you can browse, export, and edit without signing up.
+
+CORE FEATURES
+- Library of 306 linear and radial CSS gradients
+- Filters by gradient type and color mood
+- Copy CSS and download 1920 × 1080 PNGs
+- Shareable gradient pages with related presets
+- Live generator with up to eight color stops
+
+LINKS
+Website: https://gradientvault.github.io/
+Generator: https://gradientvault.github.io/create/
+Repository: https://github.com/GradientVault/gradientvault.github.io
+Terms: https://gradientvault.github.io/terms/
+Support: https://github.com/GradientVault/gradientvault.github.io/issues

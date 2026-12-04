@@ -1,0 +1,27 @@
+# Keep mobile/ and src/lib/catalog.js. Use exclusions because EAS's Windows
+# copier checks directory paths without a trailing slash.
+/game
+/wallpaper
+/public
+/dist
+/.astro
+/.github
+/.vscode
+/.agents
+/.codex
+/.aws
+
+# EAS uses this file in place of nested .gitignore rules.
+/mobile/android
+/mobile/ios
+/mobile/.expo
+/mobile/dist
+/mobile/store-art
+node_modules
+.env*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
