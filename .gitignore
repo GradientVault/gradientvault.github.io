@@ -5,6 +5,7 @@ dist/
 
 # dependencies
 node_modules/
+submitions/
 
 # logs
 npm-debug.log*
