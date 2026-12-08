@@ -50,6 +50,7 @@ const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site);
 .tool-shell textarea { display: block; width: 100%; resize: vertical; margin: 7px 0 10px; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--soft); color: var(--text); font-family: ui-monospace, monospace; }
 .tool-shell gradient-copy button { background: var(--text); color: var(--surface); }
 .tool-shell gradient-copy [role=status] { font-size: .85rem; color: var(--muted); }
+.tool-shell gradient-copy select { min-height: 38px; padding: 7px 28px 7px 9px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }
 .tool-shell .tool-link { display: inline-block; margin-top: 16px; }
 .tool-shell input { accent-color: var(--accent); }
 @media(max-width: 720px) { .tool-layout { grid-template-columns: 1fr; } }

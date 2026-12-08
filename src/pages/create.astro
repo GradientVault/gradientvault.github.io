@@ -23,7 +23,7 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
       <button id="reverse" type="button">Reverse</button>
     </div>
   </fieldset>
-  <CopyCss value={`background: ${initial};`} />
+  <CopyCss value={`background: ${initial};`} name="custom-gradient" />
   </section>
   <template id="stop-row">
     <div class="stop">
@@ -55,6 +55,8 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
   const degrees = document.querySelector<HTMLOutputElement>('#degrees')!;
   const preview = document.querySelector<HTMLElement>('#preview')!;
   const output = document.querySelector<HTMLTextAreaElement>('gradient-copy textarea')!;
+  const exporter = document.querySelector<HTMLElement>('gradient-copy')!;
+  const format = exporter.querySelector<HTMLSelectElement>('select')!;
   const container = document.querySelector<HTMLElement>('#stops')!;
   const template = document.querySelector<HTMLTemplateElement>('#stop-row')!;
   const add = document.querySelector<HTMLButtonElement>('#add')!;
@@ -76,7 +78,14 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
     const colors = stops.map(({ color, position }) => color + ' ' + position + '%').join(', ');
     const gradient = type.value + '-gradient(' + geometry + ', ' + colors + ')';
     preview.style.background = gradient;
-    output.value = 'background: ' + gradient + ';';
+    const formats = {
+      css: 'background: ' + gradient + ';',
+      variable: '--custom-gradient: ' + gradient + ';',
+      token: JSON.stringify({ gradient: { 'custom-gradient': { value: gradient, type: 'gradient' } } }, null, 2),
+      tailwind: `// tailwind.config.js\nexport default {\n  theme: {\n    extend: {\n      backgroundImage: {\n        'custom-gradient': '${gradient}',\n      },\n    },\n  },\n};`,
+    };
+    exporter.dataset.formats = JSON.stringify(formats);
+    output.value = formats[format.value];
     add.disabled = stops.length >= maxStops;
     container.querySelectorAll('button').forEach(button => { button.disabled = stops.length <= 2; });
   }

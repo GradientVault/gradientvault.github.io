@@ -38,7 +38,7 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
         <span>{gradient.likes}</span>
       </button>
       <span id="like-status" role="status"></span>
-      <CopyCss compact value={`background: ${css};`} />
+      <CopyCss compact value={`background: ${css};`} name={Astro.params.slug} />
       <button class="tool-link" id="download-png" data-type={gradient.type} data-angle={gradient.angle} data-colors={JSON.stringify(gradient.colors)} data-filename={Astro.params.slug}>Download PNG</button>
       <span id="png-status" role="status"></span>
     </div>

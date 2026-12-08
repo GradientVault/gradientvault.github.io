@@ -1,8 +1,23 @@
 ---
-const { value, compact = false } = Astro.props;
+const { value, compact = false, name = 'gradient', formats = {} } = Astro.props;
+const options = {
+  css: value,
+  variable: `--${name}: ${value.replace(/^background:\s*/, '')}`,
+  token: JSON.stringify({ gradient: { [name]: { value: value.replace(/^background:\s*/, '').replace(/;$/, ''), type: 'gradient' } } }, null, 2),
+  tailwind: `// tailwind.config.js\nexport default {\n  theme: {\n    extend: {\n      backgroundImage: {\n        '${name}': '${value.replace(/^background:\s*/, '').replace(/;$/, '')}',\n      },\n    },\n  },\n};`,
+  ...formats,
+};
 ---
-<gradient-copy>
-  {compact ? <textarea aria-label="CSS" readonly rows="3" tabindex="-1">{value}</textarea> : <label>CSS <textarea readonly rows="3">{value}</textarea></label>}
+<gradient-copy data-formats={JSON.stringify(options)}>
+  <label>Format
+    <select aria-label="Export format">
+      <option value="css">CSS</option>
+      <option value="variable">CSS variable</option>
+      <option value="token">Design token (JSON)</option>
+      <option value="tailwind">Tailwind config</option>
+    </select>
+  </label>
+  {compact ? <textarea aria-label="Gradient code" readonly rows="3" tabindex="-1">{value}</textarea> : <label>Code <textarea readonly rows="7">{value}</textarea></label>}
   <button type="button">Copy CSS</button>
   <span role="status"></span>
 </gradient-copy>
@@ -11,16 +26,24 @@ const { value, compact = false } = Astro.props;
     connectedCallback() {
       const output = this.querySelector('textarea')!;
       const status = this.querySelector('[role="status"]')!;
+      const select = this.querySelector('select')!;
+      const refresh = () => {
+        const formats = JSON.parse(this.dataset.formats!);
+        output.value = formats[select.value];
+        this.querySelector('button')!.textContent = `Copy ${select.options[select.selectedIndex].text}`;
+      };
+      select.addEventListener('change', refresh);
       this.querySelector('button')!.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(output.value);
-          status.textContent = 'CSS copied';
+          status.textContent = 'Copied';
         } catch {
           output.focus();
           output.select();
           status.textContent = 'CSS selected. Copy it with Ctrl+C or Cmd+C.';
         }
       });
+      refresh();
     }
   }
   customElements.define('gradient-copy', GradientCopy);
