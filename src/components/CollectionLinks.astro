@@ -1,0 +1,16 @@
+---
+import { collections } from '../lib/collections.js';
+import { cssFor } from '../lib/catalog.js';
+const { current } = Astro.props;
+---
+<nav class="themes" aria-label="Gradient collections by theme">
+  {collections.filter(theme => theme.slug !== current).map(theme =>
+    <a href={theme.url}><i style={`background:${cssFor(theme.gradients[0])}`}></i>{theme.name}</a>
+  )}
+</nav>
+<style>
+  .themes { display:flex; flex-wrap:wrap; gap:8px; }
+  .themes a { display:inline-flex; align-items:center; gap:7px; padding:6px 9px; background:var(--surface); border:1px solid var(--border); border-radius:9px; font-size:.82rem; font-weight:600; }
+  .themes i { width:18px; height:18px; border-radius:6px; }
+  .themes a:hover { border-color:var(--muted); }
+</style>

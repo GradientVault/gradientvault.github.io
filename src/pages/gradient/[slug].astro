@@ -1,7 +1,10 @@
 ---
 import ToolPage from '../../components/ToolPage.astro';
+import GradientPreview from '../../components/GradientPreview.astro';
+import { collections } from '../../lib/collections.js';
+import { svgFor } from '../../lib/export';
 import CopyCss from '../../components/CopyCss.astro';
-import { catalog, cssFor, gradientUrl, catalogUrl } from '../../lib/catalog.js';
+import { catalog, cssFor, gradientUrl, catalogUrl } from '../../lib/siteCatalog.js';
 export function getStaticPaths() {
   return catalog.map(gradient => ({
     params: { slug: gradientUrl(gradient).split('/')[2] },
@@ -9,8 +12,12 @@ export function getStaticPaths() {
   }));
 }
 const { gradient } = Astro.props;
+const themes = collections.filter(theme => theme.gradients.some(g => g.id === gradient.id));
 const colors = gradient.colors.join(', ');
 const css = cssFor(gradient);
+const svg = svgFor(gradient.type === 'radial', gradient.angle, gradient.colors.map((color, index) => ({
+  color, position: 100 * index / (gradient.colors.length - 1)
+})));
 const params = new URLSearchParams({ type: gradient.type, angle: String(gradient.angle), colors });
 const rgb = color => [1, 3, 5].map(start => parseInt(color.slice(start, start + 2), 16));
 const palette = gradient.colors.map(rgb);
@@ -26,7 +33,7 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
   <div class="detail-main">
   <section class="tool-panel tool-preview detail-card" aria-label="Gradient preview">
       <div class="detail-sample">
-        <div class="sample" style={`background:${css}`} role="img" aria-label={`${gradient.type} gradient using ${colors}`}></div>
+        <GradientPreview gradient={css} />
         <button class="copy-overlay" type="button" data-css={`background: ${css};`}>Copy Gradient Code</button>
       </div>
       <div class="palette" aria-label="Gradient colors">
@@ -38,7 +45,7 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
         <span>{gradient.likes}</span>
       </button>
       <span id="like-status" role="status"></span>
-      <CopyCss compact value={`background: ${css};`} name={Astro.params.slug} />
+      <CopyCss compact gradient={css} {svg} name={Astro.params.slug} />
       <button class="tool-link" id="download-png" data-type={gradient.type} data-angle={gradient.angle} data-colors={JSON.stringify(gradient.colors)} data-filename={Astro.params.slug}>Download PNG</button>
       <span id="png-status" role="status"></span>
     </div>
@@ -61,6 +68,7 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
       <h1>{gradient.name}</h1>
       <p>{gradient.type === 'linear' ? `Linear gradient · ${gradient.angle}°` : 'Radial gradient'}</p>
       <a class="tool-link" href={`/create/?${params}`}>Edit in the gradient generator</a>
+      {themes.map(theme => <p><a class="crumb" href={theme.url}>Explore {theme.name} gradients</a></p>)}
     </div>
   </aside>
 </ToolPage>
@@ -73,6 +81,7 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
   .related-preview { display: block; aspect-ratio: 16 / 9; }
   .related-name { display: block; padding: 10px 12px; font-size: .875rem; }
   .detail-sample { position: relative; }
+  .detail-sample:has(gradient-preview[mockup]) .copy-overlay { display:none; }
   .detail-sample .copy-overlay {
     position: absolute;
     inset: auto auto 10px 10px;
@@ -125,6 +134,9 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
       }, 1800);
     } catch {
       const code = document.querySelector<HTMLTextAreaElement>('.detail-actions textarea')!;
+      const format = document.querySelector<HTMLSelectElement>('.detail-actions select')!;
+      format.value = 'css';
+      format.dispatchEvent(new Event('change'));
       code.focus();
       code.select();
       copyStatus.textContent = 'CSS selected. Copy it with Ctrl+C or Cmd+C.';

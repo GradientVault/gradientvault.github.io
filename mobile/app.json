@@ -5,8 +5,8 @@
     "platforms": [
       "android"
     ],
-    "version": "0.1.0",
-    "orientation": "portrait",
+    "version": "0.2.0",
+    "orientation": "default",
     "scheme": "gradientvault",
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
@@ -19,9 +19,6 @@
         "android.permission.READ_MEDIA_VIDEO",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ],
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -31,6 +28,15 @@
         "expo-image-picker",
         {
           "photosPermission": "Gradient Vault extracts colors from the photo you select."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
         }
       ]
     ],

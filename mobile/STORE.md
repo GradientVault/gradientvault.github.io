@@ -51,19 +51,27 @@ Capture the actual app. Use at least two screenshots. Google Play accepts phone 
 
 ## App content declarations
 
-These answers apply to this Android build. Recheck them if ads, telemetry, accounts, crash reporting, or sync are added.
+These answers apply to the Android release with AdMob. Review the final bundled SDK and configuration before saving the declarations.
 
 | Section | Draft answer |
 | --- | --- |
 | App access | All functions available without a login. Camera access is optional. |
-| Ads | No ads. |
-| Advertising ID | No. |
-| Data safety | No user data collected or shared. Photos are selected or captured by the user, processed on-device, and not uploaded. Saved gradients and temporary image files remain in local app storage and cache. |
+| Ads | Yes. A banner appears on the Generate screen. |
+| Advertising ID | Google Mobile Ads uses the Android advertising ID where available. Check the final merged manifest before submitting. |
+| Data safety | Review collection and sharing for Google Mobile Ads. Google lists IP addresses, app interactions, diagnostic data, and device or account identifiers. Photos and gradient files are processed locally. See the official SDK disclosure below. |
 | Account deletion | No account creation. |
 | Photo and video permissions | Uses the Android system picker for user-selected images. The Expo build configuration blocks broad media/storage permissions. Camera access is requested only after the user taps Take photo. |
-| Content rating | Complete the IARC questionnaire. The app has no chat, public user content, ads, purchases, gambling, or violence. |
+| Content rating | Complete the IARC questionnaire for the ad-supported release. The app has no chat, public user content, purchases, gambling, or violence. |
 | Target audience | Select the actual intended age groups in Play Console. The listing describes a design utility and does not target children. |
 | App category declarations | No financial, health or government services. |
+
+## AdMob setup
+
+The EAS `production` profile in `eas.json` sets `ADMOB_ANDROID_APP_ID` and `ADMOB_ANDROID_BANNER_ID` for Gradient Vault (`io.github.gradientvault`). If you replace the banner unit later, update the value in that profile.
+
+Development builds use Google test inventory. When both IDs are missing, release builds also use Google's sample app and test inventory. Create and publish the applicable consent messages in AdMob Privacy & messaging. Verify the ad and the privacy choices on a device before sending a production release. [Google Mobile Ads Data safety disclosure](https://developers.google.com/admob/android/privacy/play-data-disclosure)
+
+For a local Android build, run `npx expo prebuild --platform android --no-install` before rebuilding if `android/` already exists. The config plugin adds the native AdMob app ID. An APK or AAB built before this update cannot load the ad module.
 
 ## Release and testing
 

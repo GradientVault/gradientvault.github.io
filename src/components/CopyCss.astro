@@ -1,26 +1,29 @@
 ---
-const { value, compact = false, name = 'gradient', formats = {} } = Astro.props;
-const options = {
-  css: value,
-  variable: `--${name}: ${value.replace(/^background:\s*/, '')}`,
-  token: JSON.stringify({ gradient: { [name]: { value: value.replace(/^background:\s*/, '').replace(/;$/, ''), type: 'gradient' } } }, null, 2),
-  tailwind: `// tailwind.config.js\nexport default {\n  theme: {\n    extend: {\n      backgroundImage: {\n        '${name}': '${value.replace(/^background:\s*/, '').replace(/;$/, '')}',\n      },\n    },\n  },\n};`,
-  ...formats,
-};
+import { gradientFormats } from '../lib/export';
+const { gradient, svg, compact = false, name = 'custom-gradient' } = Astro.props;
+const options = gradientFormats(name, gradient, svg);
 ---
-<gradient-copy data-formats={JSON.stringify(options)}>
+<gradient-copy data-formats={JSON.stringify(options)} data-name={name}>
   <label>Format
     <select aria-label="Export format">
       <option value="css">CSS</option>
+      <option value="utility">Tailwind class</option>
+      <option value="svg">SVG</option>
       <option value="variable">CSS variable</option>
       <option value="token">Design token (JSON)</option>
       <option value="tailwind">Tailwind config</option>
     </select>
   </label>
-  {compact ? <textarea aria-label="Gradient code" readonly rows="3" tabindex="-1">{value}</textarea> : <label>Code <textarea readonly rows="7">{value}</textarea></label>}
+  <textarea aria-label="Gradient code" readonly rows={compact ? 3 : 5} tabindex={compact ? -1 : 0}>{options.css}</textarea>
   <button type="button">Copy CSS</button>
+  <button class="tool-link" type="button" data-download>Download SVG</button>
   <span role="status"></span>
 </gradient-copy>
+<style>
+  gradient-copy { min-width: 0; max-width: 100%; flex-wrap: wrap; }
+  gradient-copy select { max-width: 100%; }
+  gradient-copy [data-download] { margin-top: 0; }
+</style>
 <script>
   class GradientCopy extends HTMLElement {
     connectedCallback() {
@@ -28,11 +31,22 @@ const options = {
       const status = this.querySelector('[role="status"]')!;
       const select = this.querySelector('select')!;
       const refresh = () => {
-        const formats = JSON.parse(this.dataset.formats!);
-        output.value = formats[select.value];
-        this.querySelector('button')!.textContent = `Copy ${select.options[select.selectedIndex].text}`;
+        status.textContent = '';
+        output.value = JSON.parse(this.dataset.formats!)[select.value];
+        this.querySelector('button')!.textContent = 'Copy ' + select.options[select.selectedIndex].text;
       };
       select.addEventListener('change', refresh);
+      this.addEventListener('formatschange', refresh);
+      this.querySelector('[data-download]')!.addEventListener('click', () => {
+        const blob = new Blob([JSON.parse(this.dataset.formats!).svg], { type: 'image/svg+xml' });
+        const link = document.createElement('a');
+        link.download = this.dataset.name + '.svg';
+        link.href = URL.createObjectURL(blob);
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      });
       this.querySelector('button')!.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(output.value);
@@ -40,7 +54,7 @@ const options = {
         } catch {
           output.focus();
           output.select();
-          status.textContent = 'CSS selected. Copy it with Ctrl+C or Cmd+C.';
+          status.textContent = 'Code selected. Copy it with Ctrl+C or Cmd+C.';
         }
       });
       refresh();

@@ -11,6 +11,10 @@
     },
     "production": {
       "autoIncrement": true,
+      "env": {
+        "ADMOB_ANDROID_APP_ID": "ca-app-pub-8429290713386535~1158020911",
+        "ADMOB_ANDROID_BANNER_ID": "ca-app-pub-8429290713386535/7974710706"
+      },
       "android": {
         "buildType": "app-bundle"
       }

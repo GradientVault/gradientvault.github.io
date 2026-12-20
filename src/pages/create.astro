@@ -1,13 +1,29 @@
 ---
 import ToolPage from '../components/ToolPage.astro';
+import GradientPreview from '../components/GradientPreview.astro';
+import { svgFor } from '../lib/export';
 import CopyCss from '../components/CopyCss.astro';
+const svg = svgFor(false, 135, [{color:'#3478f6',position:0},{color:'#ff5a7a',position:100}]);
 const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
 ---
-<ToolPage galleryLayout kind="create" title="CSS Gradient Generator" description="Build linear and radial CSS gradients with custom colors, stops and angles. Preview your gradient and copy the CSS.">
+<ToolPage galleryLayout kind="create" title="CSS Gradient Generator" description="Create a gradient from a photo or choose your own colors. Preview a button, card or phone, then export CSS, SVG or a Tailwind class.">
   <h1 class="generator-title">CSS Gradient Generator</h1>
-  <p class="generator-intro">Choose a gradient type, then add colors and set where each one appears. A stop at 0% starts the blend, while a stop at 100% ends it. Copy the CSS to use the result on your site.</p>
-  <div class="tool-panel tool-preview">
-    <div id="preview" class="sample" style={`background:${initial}`} role="img" aria-label="Gradient preview"></div>
+  <p class="generator-intro">Start with a photo or choose your own colors. Preview the result and export it as CSS, SVG or a Tailwind class.</p>
+  <div class="tool-panel generator-preview">
+    <GradientPreview gradient={initial} />
+    <section id="photo" aria-labelledby="photo-title">
+      <img id="thumbnail" alt="Selected photo" hidden width="76" height="76">
+      <div>
+        <h2 id="photo-title">Gradient from a photo</h2>
+        <p>JPG, PNG or WebP up to 20 MB. Your photo stays on this device.</p>
+        <div class="stop-actions">
+          <input id="photo-input" type="file" hidden accept="image/jpeg,image/png,image/webp">
+          <button id="pick-photo" type="button">Choose photo</button>
+          <label>Colors <select id="photo-count">{[2,3,4,5,6,7,8].map(n => <option selected={n===4}>{n}</option>)}</select></label>
+        </div>
+        <p id="photo-status" role="status"></p>
+      </div>
+    </section>
   </div>
   <section class="tool-panel">
   <h2>Gradient settings</h2>
@@ -23,7 +39,7 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
       <button id="reverse" type="button">Reverse</button>
     </div>
   </fieldset>
-  <CopyCss value={`background: ${initial};`} name="custom-gradient" />
+  <CopyCss gradient={initial} {svg} />
   </section>
   <template id="stop-row">
     <div class="stop">
@@ -35,6 +51,22 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
 </ToolPage>
 <style is:global>
   .detail-shell:has(.generator-title) { row-gap: 14px; }
+  .detail-shell:has(.generator-title) { grid-template-columns: minmax(0,1fr) minmax(360px, 410px); align-items: start; }
+  .generator-preview { padding: 10px; }
+  #photo { display:flex; align-items:center; gap:14px; padding:20px 10px 8px; scroll-margin-top:90px; }
+  #photo h2 { margin:0; }
+  #photo p { color:var(--muted); font-size:.85rem; margin:6px 0 12px; }
+  #photo p:empty { display:none; }
+  #photo img { object-fit:cover; border-radius:10px; }
+  #photo label { display:flex; align-items:center; gap:8px; }
+  #photo .stop-actions { gap:14px; }
+  #pick-photo { background:var(--text); color:var(--surface); }
+  .generator-title ~ section { font-size:.9rem; }
+  .generator-title ~ section fieldset { min-width:0; }
+  .generator-title ~ section gradient-copy button { margin:4px 0; }
+  .generator-title ~ section .stop { gap:8px; }
+  .generator-title ~ section input[type=color] { width:36px; height:32px; padding:0; background:none; border:0; cursor:pointer; }
+  @media(max-width:480px) { #photo { flex-wrap:wrap; } }
   .generator-title { grid-column: 1 / -1; }
   .generator-intro { grid-column: 1 / -1; max-width: 70ch; color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
   .tool-shell .generator-title { margin: 0 0 8px; }
@@ -49,14 +81,14 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
   fieldset { margin: 16px 0; border:1px solid #80808066; border-radius:12px; }
 </style>
 <script>
+  import { gradientFormats, svgFor } from '../lib/export';
+  import { readPhoto, photoColors } from '../lib/photo';
   const type = document.querySelector<HTMLSelectElement>('#type')!;
   const angle = document.querySelector<HTMLInputElement>('#angle')!;
   const angleControl = document.querySelector<HTMLElement>('#angle-control')!;
   const degrees = document.querySelector<HTMLOutputElement>('#degrees')!;
-  const preview = document.querySelector<HTMLElement>('#preview')!;
-  const output = document.querySelector<HTMLTextAreaElement>('gradient-copy textarea')!;
+  const preview = document.querySelector<HTMLElement>('gradient-preview')!;
   const exporter = document.querySelector<HTMLElement>('gradient-copy')!;
-  const format = exporter.querySelector<HTMLSelectElement>('select')!;
   const container = document.querySelector<HTMLElement>('#stops')!;
   const template = document.querySelector<HTMLTemplateElement>('#stop-row')!;
   const add = document.querySelector<HTMLButtonElement>('#add')!;
@@ -77,15 +109,9 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
     const geometry = radial ? 'circle at top left' : angle.value + 'deg';
     const colors = stops.map(({ color, position }) => color + ' ' + position + '%').join(', ');
     const gradient = type.value + '-gradient(' + geometry + ', ' + colors + ')';
-    preview.style.background = gradient;
-    const formats = {
-      css: 'background: ' + gradient + ';',
-      variable: '--custom-gradient: ' + gradient + ';',
-      token: JSON.stringify({ gradient: { 'custom-gradient': { value: gradient, type: 'gradient' } } }, null, 2),
-      tailwind: `// tailwind.config.js\nexport default {\n  theme: {\n    extend: {\n      backgroundImage: {\n        'custom-gradient': '${gradient}',\n      },\n    },\n  },\n};`,
-    };
-    exporter.dataset.formats = JSON.stringify(formats);
-    output.value = formats[format.value];
+    preview.style.setProperty('--blend', gradient);
+    exporter.dataset.formats = JSON.stringify(gradientFormats('custom-gradient', gradient, svgFor(radial, Number(angle.value), stops)));
+    exporter.dispatchEvent(new Event('formatschange'));
     add.disabled = stops.length >= maxStops;
     container.querySelectorAll('button').forEach(button => { button.disabled = stops.length <= 2; });
   }
@@ -100,6 +126,47 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
     });
     container.append(row);
   }
+
+  const input = document.querySelector<HTMLInputElement>('#photo-input')!;
+  const count = document.querySelector<HTMLSelectElement>('#photo-count')!;
+  const thumbnail = document.querySelector<HTMLImageElement>('#thumbnail')!;
+  const status = document.querySelector<HTMLElement>('#photo-status')!;
+  const pick = document.querySelector<HTMLButtonElement>('#pick-photo')!;
+  let pixels: Uint8ClampedArray | undefined;
+  function applyPhoto(data: Uint8ClampedArray) {
+    const palette = photoColors(data, Number(count.value));
+    if (palette.length === 1) {
+      status.textContent = 'Only one color found. Try a photo with more contrast.';
+      return false;
+    }
+    container.replaceChildren();
+    palette.forEach((color, index) => appendStop(color, Math.round(100 * index / (palette.length - 1))));
+    update();
+    status.textContent = palette.length + ' colors extracted. Edit the stops or reverse the blend.';
+    return true;
+  }
+  pick.addEventListener('click', () => input.click());
+  count.addEventListener('change', () => { if (pixels) applyPhoto(pixels); });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    input.value = '';
+    pick.disabled = count.disabled = true;
+    status.textContent = 'Reading colors...';
+    try {
+      const photo = await readPhoto(file);
+      if (applyPhoto(photo.pixels)) {
+        pixels = photo.pixels;
+        thumbnail.src = photo.thumbnail;
+        thumbnail.hidden = false;
+        pick.textContent = 'Change photo';
+      }
+    } catch {
+      status.textContent = 'Could not read this image. Choose a visible JPG, PNG or WebP up to 20 MB.';
+    } finally {
+      pick.disabled = count.disabled = false;
+    }
+  });
 
   const params = new URLSearchParams(location.search);
   type.value = params.get('type') === 'radial' ? 'radial' : 'linear';

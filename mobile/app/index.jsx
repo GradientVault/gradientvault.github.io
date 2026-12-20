@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
-import { catalog } from '../../src/lib/catalog.js';
+import { catalog } from '../../src/lib/siteCatalog.js';
 import { saveGradient } from '../src/store/gradients.js';
 import { Button } from '../src/ui/Button.jsx';
 import { ColorField } from '../src/ui/ColorPicker.jsx';

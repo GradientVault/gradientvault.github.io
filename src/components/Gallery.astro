@@ -2,8 +2,10 @@
 import './site.css';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
+import AndroidPromo from './AndroidPromo.astro';
+import CollectionLinks from './CollectionLinks.astro';
 import Card from './GradientCard.astro';
-import { catalog, catalogUrl, pageSize } from '../lib/catalog.js';
+import { catalog, catalogUrl, pageSize } from '../lib/siteCatalog.js';
 const { kind = 'all', page = 1 } = Astro.props;
 const collection = kind === 'all' ? catalog : catalog.filter(gradient => gradient.type === kind);
 const pages = Math.ceil(collection.length / pageSize);
@@ -35,10 +37,24 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
 </head>
 <body>
 <SiteHeader {kind} catalog />
-<main class="shell">
+<main class="shell catalog-shell">
+ {home && <AndroidPromo />}
+ <aside aria-label="Find gradients">
+   <div class="tools">
+     <label for="search">Search gradients</label>
+     <input type="search" id="search" placeholder="Name or HEX, e.g. #FF4476" autocomplete="off" />
+     <div class="moods" role="group" aria-label="Color mood">
+       <div>{['all','blue','pink','green','warm','dark'].map(x =>
+         <button class:list={x==='all'&&'is-active'} aria-pressed={x==='all'} data-mood={x}><i class={x}></i>{x[0].toUpperCase()+x.slice(1)}</button>)}</div>
+     </div>
+     <output for="search" aria-live="polite">{collection.length} gradients</output>
+   </div>
+   {home && <AndroidPromo wallpapers />}
+ </aside>
  <section class="gallery" aria-labelledby="title">
   <h1 id="title">{heading}</h1><p class="catalog-intro">{introduction}</p>
-  <div class="grid" data-kind={kind} data-page={page} data-pages={pages}>
+  {home && <details class="themes" open><summary>Browse by theme</summary><CollectionLinks /></details>}
+  <div class="grid" data-kind={kind} data-page={page} data-pages={pages} data-size={pageSize}>
   {visible.map(gradient => <Card {gradient} />)}
   </div>
   <button id="load-more" class="nav-item is-active" style="margin:24px auto;display:block" hidden>Show more gradients</button>
@@ -47,9 +63,8 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
 <span>Page {page} of {pages}</span>
 {page < pages && <a rel="next" href={catalogUrl(kind,page+1)}>Next</a>}
 </nav>}
-<div class="empty" hidden><h2>No matching gradients</h2><p>Try another filter or save a gradient with the heart button.</p><button id="reset-filters">Browse gradients</button></div>
+<div class="empty" hidden><h2>No matching gradients</h2><p>Try a different name, color or filter.</p><button id="reset-filters">Reset filters</button></div>
  </section>
- <aside><div class="side-inner"><div class="tip"><kbd>CSS</kbd><p><strong>Open a gradient.</strong><br>Copy its CSS or download a PNG.</p></div><div class="moods"><label>Find a color mood</label><div>{['all','blue','pink','green','warm','dark'].map((x,i)=><button class:list={i===0&&'is-active'} data-mood={x}><i class={x}></i>{x[0].toUpperCase()+x.slice(1)}</button>)}</div></div></div></aside>
 {home && <section class="catalog-guide" aria-labelledby="guide-title">
   <h2 id="guide-title">Find a gradient for your next project</h2>
   <p>Explore color blends for website backgrounds, buttons, cards, and artwork. Start with a color filter to narrow the collection, then open a gradient to see its HEX colors and find similar combinations.</p>
@@ -69,7 +84,7 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
  function note(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>toast.classList.remove('show'),1600)}
  async function copy(t,msg){try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}note(msg)}
  function sync() {
-   for (const card of cards) {
+   for (const card of grid.children) {
      const button = card.querySelector('.like');
      const id = Number(card.dataset.id);
      const active = isLiked(id);
@@ -80,7 +95,10 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
    document.querySelector('.likes b').textContent = String(savedCount());
  }
  const loadMore = document.querySelector('#load-more');
- const pageSize = 24;
+ const pageSize = Number(grid.dataset.size);
+ const search = document.querySelector('#search');
+ const count = document.querySelector('.tools output');
+ const index = new Map();
  let limit = pageSize;
  let offset = (Number(grid.dataset.page) - 1) * pageSize;
  let catalogLoaded = false;
@@ -93,9 +111,13 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
      template.innerHTML = await response.text();
      const kind = grid.dataset.kind;
      cards = [...template.content.querySelectorAll('.card')].filter(card => kind === 'all' || card.dataset.type === kind);
-     grid.replaceChildren(...cards);
+     for (const card of cards) {
+       index.set(card, {
+         name: card.querySelector('h2').textContent.toLowerCase(),
+         colors: [...card.querySelectorAll('.swatch')].map(s => s.dataset.color.toLowerCase()),
+       });
+     }
      catalogLoaded = true;
-     sync();
    }).catch(error => {
      catalogRequest = undefined;
      throw error;
@@ -107,34 +129,58 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
      await loadCatalog();
      action();
    } catch {
-     note('Could not load gradients. Try again or use the page links.');
+     note('Could not load gradients. Please try again.');
    }
  }
  function apply() {
    const order = filter === 'random' ? randomOrder : [...cards];
    if (filter === 'popular') order.sort((a, b) => likeCount(Number(b.dataset.id)) - likeCount(Number(a.dataset.id)));
-   let matches = 0;
+   const query = search.value.trim().toLowerCase();
+   const hex = query.startsWith('#') ? query : '#' + query;
+   const results = [];
    for (const card of order) {
      const id = Number(card.dataset.id);
      const typeMatches = !['linear', 'radial'].includes(filter) || card.dataset.type === filter;
      const savedMatches = filter !== 'liked' || isLiked(id);
      const colorMatches = mood === 'all' || card.dataset.moods.split(' ').includes(mood) || moods[mood].includes(id);
-     const matchesFilters = typeMatches && savedMatches && colorMatches;
-     card.hidden = !matchesFilters || matches < offset || matches >= offset + limit;
-     if (matchesFilters) matches++;
+     const { name, colors } = index.get(card);
+     const searchMatches = !query || name.includes(query) || colors.some(c => c.startsWith(hex));
+     if (typeMatches && savedMatches && colorMatches && searchMatches) results.push(card);
    }
-   grid.append(...order);
+   const matches = results.length;
+   grid.replaceChildren(...results.slice(offset, offset + limit));
+   sync();
+   count.textContent = matches + (matches === 1 ? ' gradient' : ' gradients');
+   const pagination = document.querySelector('.pagination');
+   if (pagination) pagination.hidden = !!query || mood !== 'all' || filter !== 'new' || limit !== pageSize || offset === 0 && grid.dataset.page !== '1';
    grid.hidden = matches === 0;
    empty.hidden = matches > 0;
    loadMore.hidden = matches <= offset + limit;
  }
  loadMore.hidden = Number(grid.dataset.page) >= Number(grid.dataset.pages);
+ search.addEventListener('input', () => withCatalog(() => {
+   offset = 0;
+   limit = pageSize;
+   apply();
+ }));
  loadMore.addEventListener('click', () => withCatalog(() => {
    limit += pageSize;
    apply();
  }));
  document.querySelector('#reset-filters').addEventListener('click', () => {
-   window.location.href = '/';
+   search.value = '';
+   filter = 'new';
+   mood = 'all';
+   offset = 0;
+   limit = pageSize;
+   document.querySelectorAll('[data-filter]').forEach(control => control.classList.remove('is-active'));
+   document.querySelectorAll('[data-mood]').forEach(control => {
+     const active = control.dataset.mood === mood;
+     control.classList.toggle('is-active', active);
+     control.setAttribute('aria-pressed', String(active));
+   });
+   apply();
+   search.focus();
  });
  document.addEventListener('click', async event => {
    const button = event.target instanceof Element ? event.target.closest('button') : null;
@@ -157,7 +203,10 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
        }
        if (nextMood) {
          mood = nextMood;
-         document.querySelectorAll('[data-mood]').forEach(control => control.classList.toggle('is-active', control === button));
+         document.querySelectorAll('[data-mood]').forEach(control => {
+           control.classList.toggle('is-active', control === button);
+           control.setAttribute('aria-pressed', String(control === button));
+         });
        }
        apply();
      });
@@ -183,6 +232,27 @@ const canonical = new URL(catalogUrl(kind, page), Astro.site).href;
  });
 </script>
 <style>
+  .themes { margin-bottom: 18px; }
+  .themes summary { cursor:pointer; font-size:.9rem; font-weight:650; margin-bottom:10px; }
+  .catalog-shell { align-items: start; }
+  .gallery { grid-column: 1; grid-row: 1; }
+  .catalog-shell:has(> a) .gallery { grid-row: 2; }
+  .catalog-shell aside { grid-column: 2; position: sticky; top: calc(var(--header) + 20px); display: grid; gap: 20px; }
+  .tools { border: 1px solid var(--border); background: var(--surface); padding: 22px; box-shadow: var(--shadow); border-radius: 17px; }
+  .tools label { font-size: .92rem; font-weight: 700; }
+  .tools input { width: 100%; padding: 11px; font: inherit; font-size: .875rem; color: var(--text); border: 1px solid var(--border); background: var(--bg); border-radius: 9px; margin: 12px 0 16px; }
+  .tools output { display: block; color: var(--muted); font-size: .8rem; margin-top: 14px; }
+  @media(max-width:820px) {
+    .catalog-shell { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+    .catalog-shell aside { display: contents; }
+    .tools { padding: 14px; }
+    .tools label { position: absolute; clip-path: inset(50%); }
+    .tools input { margin: 0 0 10px; font-size: 1rem; }
+    .tools output { margin-top: 8px; }
+    .gallery { order: 1; }
+    aside > :global(.wallpapers) { order: 2; }
+    .catalog-guide { order: 3; }
+  }
   .catalog-guide { grid-column: 1; max-width: 70ch; padding: 24px 0 4px; color: var(--muted); line-height: 1.6; }
   .catalog-guide :is(h2, h3) { margin-bottom: 6px; color: var(--text); line-height: 1.3; }
   .catalog-guide p { margin: 0 0 16px; }

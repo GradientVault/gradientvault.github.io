@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import vaultIcon from '../../mobile/store-art/play-icon.png';
+import wallpaperIcon from '../../wallpaper/store-art/play-icon.png';
+
+const { wallpapers = false } = Astro.props;
+const storeUrl = 'https://play.google.com/store/apps/details?id=io.github.gradientvault';
+---
+{wallpapers ? (
+  <section class="wallpapers" aria-labelledby="wallpaper-title">
+    <Image src={wallpaperIcon} width={88} height={88} alt="" />
+    <div>
+      <small>Coming soon on Android</small>
+      <h2 id="wallpaper-title">Gradient Vault Wallpapers</h2>
+      <p>Choose a solid color or fine-tune a gradient for your home and lock screens.</p>
+    </div>
+  </section>
+) : (
+  <a class="vault" href={storeUrl} target="_blank" rel="noopener">
+    <Image src={vaultIcon} width={136} height={136} loading="eager" alt="" />
+    <div class="message">
+      <strong>Gradient Vault for Android</strong>
+      <p>Turn photos into gradients, check contrast and copy CSS on the go.</p>
+    </div>
+    <div class="samples" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span>Get it on Google Play <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+  </a>
+)}
+<style>
+  .vault {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 32px;
+    overflow: hidden;
+    border-radius: 18px;
+    color: white;
+    background: radial-gradient(ellipse 40% 190% at 70% 120%, #be4ba9, transparent),
+      linear-gradient(115deg, #141529, #302579 57%, #4739a1);
+    box-shadow: var(--shadow);
+  }
+  .vault img { width: 68px; height: auto; border-radius: 23%; box-shadow: 0 6px 22px #09032755; }
+  .vault strong { font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.15; letter-spacing: -.03em; }
+  p { margin: 5px 0 0; font-size: .9rem; line-height: 1.5; color: #e4e1ff; }
+  .vault span {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    white-space: nowrap;
+    margin-left: auto;
+    background: white;
+    color: #19172d;
+    border-radius: 12px;
+    padding: 13px 18px;
+    font-size: .9rem;
+    font-weight: 700;
+  }
+  .vault:hover span { background: #eeebff; }
+  .samples { flex: 1; position: relative; height: 68px; }
+  .samples i {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 98px;
+    height: 150px;
+    border-radius: 18px;
+    border: 1px solid #ffffff70;
+    box-shadow: 0 4px 22px #11052c55;
+    transform: translate(-125%, 21px) rotate(-27deg);
+    background: linear-gradient(145deg,#ccffce,#20dacd 30%,#4559ff 69%);
+  }
+  .samples i:nth-child(2) { transform: translateX(-58%) rotate(-6deg); background: linear-gradient(145deg,#ffebb0,#ff8072 32%,#bd2186 62%); }
+  .samples i:last-child { transform: translate(12%, 12px) rotate(19deg); background: linear-gradient(150deg,#ffd3ff,#ab7cff 29%,#5529fb 59%); }
+  .wallpapers {
+    display: flex;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 17px;
+    border: 1px solid var(--border);
+    background: linear-gradient(125deg, #8974ff15, #f276a310), var(--surface);
+  }
+  .wallpapers img { width: 44px; height: 44px; border-radius: 23%; }
+  small { color: var(--muted); font-size: .75rem; font-weight: 600; }
+  h2 { font-size: 1rem; line-height: 1.25; margin: 4px 0; }
+  .wallpapers p { color: var(--muted); font-size: .84rem; }
+  @media (max-width: 1180px) { .samples { display: none; } }
+  @media (max-width: 820px) {
+    .vault { padding: 18px; gap: 14px; }
+    .vault img { width: 48px; }
+    .vault span { padding: 11px; font-size: .8rem; }
+    .vault p { font-size: .82rem; }
+  }
+  @media (max-width: 630px) {
+    .vault { display: grid; grid-template-columns: auto 1fr; gap: 10px 12px; }
+    .vault strong { font-size: 1.06rem; }
+    .vault img { align-self: start; }
+    .vault span { grid-column: 2; margin: 0; justify-self: start; }
+  }
+</style>

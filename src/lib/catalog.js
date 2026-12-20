@@ -31,22 +31,25 @@ const combinations = [
   [0, 1], [1, 2], [2, 3], [0, 2], [1, 3], [0, 3],
   [0, 1, 2], [1, 2, 3], [0, 1, 3], [0, 2, 3], [0, 1, 2, 3], [3, 1, 0],
 ];
-const expanded = families.flatMap(([name, moods, palette], familyIndex) => {
-  const colors = palette.split(' ');
-  return combinations.map((stops, variant) => ({
-    id: 19 + familyIndex * combinations.length + variant,
-    name: name + ' ' + ['Shadow', 'Tone', 'Mist', 'Depth', 'Light', 'Horizon', 'Sweep', 'Bloom', 'Halo', 'Aura', 'Spectrum', 'Afterglow'][variant],
-    type: variant < 7 ? 'linear' : 'radial',
-    angle: [135, 110, 155][variant % 3],
-    colors: stops.map(stop => colors[stop]),
-    moods,
-    likes: 0,
-    fresh: true,
-  }));
-});
-export const catalog = [...gradients, ...combinations.flatMap((_, variant) =>
-  families.map((_, family) => expanded[family * combinations.length + variant])
-)];
+export function expandFamilies(families, firstId) {
+  const expanded = families.flatMap(([name, moods, palette], familyIndex) => {
+    const colors = palette.split(' ');
+    return combinations.map((stops, variant) => ({
+      id: firstId + familyIndex * combinations.length + variant,
+      name: name + ' ' + ['Shadow', 'Tone', 'Mist', 'Depth', 'Light', 'Horizon', 'Sweep', 'Bloom', 'Halo', 'Aura', 'Spectrum', 'Afterglow'][variant],
+      type: variant < 7 ? 'linear' : 'radial',
+      angle: [135, 110, 155][variant % 3],
+      colors: stops.map(stop => colors[stop]),
+      moods,
+      likes: 0,
+      fresh: true,
+    }));
+  });
+  return combinations.flatMap((_, variant) =>
+    families.map((_, family) => expanded[family * combinations.length + variant])
+  );
+}
+export const catalog = [...gradients, ...expandFamilies(families, 19)];
 export const cssFor = g => g.type === 'radial' ? `radial-gradient(circle at top left, ${g.colors.join(', ')})` : `linear-gradient(${g.angle}deg, ${g.colors.join(', ')})`;
 
 export const pageSize = 24;
@@ -57,7 +60,7 @@ export function catalogUrl(kind, page) {
   if (kind === 'all') return page === 1 ? '/' : `/gradients/page/${page}/`;
   return page === 1 ? `/gradients/${kind}/` : `/gradients/${kind}/page/${page}/`;
 }
-export const catalogRoutes = ['all', 'linear', 'radial'].flatMap(kind => {
+export const routesFor = catalog => ['all', 'linear', 'radial'].flatMap(kind => {
   const count = kind === 'all' ? catalog.length : catalog.filter(gradient => gradient.type === kind).length;
   return Array.from({ length: Math.ceil(count / pageSize) }, (_, index) => ({
     kind, page: index + 1, url: catalogUrl(kind, index + 1),

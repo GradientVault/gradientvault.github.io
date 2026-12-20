@@ -13,3 +13,15 @@
 
 @media(max-width:580px){.site-header .theme{display:inline-block;width:30px}.site-header nav{min-width:0}.site-header .create-link{display:inline-block;white-space:nowrap}}
 .theme-icon { display: inline-block; width: 13px; height: 13px; vertical-align: middle; border: 1px solid currentColor; border-radius: 50%; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+@media (max-width: 430px) {
+  .site-header { padding: 0 8px; gap: 5px; }
+  .site-header nav { gap: 1px; scrollbar-width: none; }
+  .site-header .nav-item { padding: 10px 4px; font-size: .75rem; }
+  .site-header .actions, .site-header .likes { gap: 4px; }
+  .site-header .likes { padding: 0 5px; }
+  .site-header .brand-icon { width: 28px; }
+}
+@media (max-width: 350px) {
+  .site-header .nav-item { font-size: .7rem; padding-inline: 3px; }
+  .site-header .likes b { display: none; }
+}
