@@ -20,7 +20,7 @@ export default function Saved() {
   }, []));
   return (
     <FlatList
-      contentContainerStyle={{ padding: 16, gap: 14 }}
+      contentContainerStyle={theme.content}
       data={items}
       keyExtractor={cssFor}
       ListEmptyComponent={<Text style={{ color: theme.dim }}>Save a gradient to find it here.</Text>}

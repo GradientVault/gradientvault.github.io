@@ -38,6 +38,7 @@ import {
 } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { hexToOklch, oklchToHex, maxChroma } from '../lib/oklch.js';
 import { isDark } from '../lib/palette.js';
@@ -59,6 +60,7 @@ function track(make, steps = 12) {
 }
 
 export function ColorPicker({ visible, initial, title, onCancel, onPick }) {
+  const insets = useSafeAreaInsets();
   const start = useMemo(() => hexToOklch(initial), [initial]);
 
   const [L, setL] = useState(start.L);
@@ -89,7 +91,7 @@ export function ColorPicker({ visible, initial, title, onCancel, onPick }) {
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onCancel}>
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, { paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom }]}>
         <View style={styles.sheet}>
           <ScrollView contentContainerStyle={styles.body}>
             <Text style={styles.title}>{title}</Text>

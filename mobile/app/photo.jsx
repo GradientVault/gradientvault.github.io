@@ -42,7 +42,7 @@ export default function Photo() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+    <ScrollView contentContainerStyle={theme.content}>
       <Text style={{ color: theme.text }}>Pick a photo to blend its dominant colors into a gradient.</Text>
       <Button label="Choose photo" onPress={() => pick('library')} disabled={busy} primary />
       <Button label="Take photo" onPress={() => pick('camera')} disabled={busy} />

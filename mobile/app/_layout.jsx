@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { theme } from '../src/ui/theme.js';
 
@@ -12,7 +13,7 @@ const tabs = [
 
 export default function Layout() {
   return (
-    <>
+    <SafeAreaView edges={['left', 'right']} style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style="light" />
       <Tabs screenOptions={{
         headerStyle: { backgroundColor: theme.bg },
@@ -30,6 +31,6 @@ export default function Layout() {
           }} />
         ))}
       </Tabs>
-    </>
+    </SafeAreaView>
   );
 }

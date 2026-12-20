@@ -4,6 +4,7 @@ import Slider from '@react-native-community/slider';
 import { catalog } from '../../src/lib/siteCatalog.js';
 import { saveGradient } from '../src/store/gradients.js';
 import { Button } from '../src/ui/Button.jsx';
+import { CatalogPicker } from '../src/ui/CatalogPicker.jsx';
 import { ColorField } from '../src/ui/ColorPicker.jsx';
 import { GradientPreview } from '../src/ui/GradientPreview.jsx';
 import { theme } from '../src/ui/theme.js';
@@ -20,7 +21,8 @@ export default function Generate() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
+    <ScrollView contentContainerStyle={theme.content}>
+      <CatalogPicker onPick={setGradient} />
       <GradientPreview key={JSON.stringify(gradient)} gradient={gradient} action={saveGradient} actionLabel="Save" />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         <Button label="Random gradient" onPress={shuffle} primary />

@@ -36,7 +36,7 @@ export default function Contrast() {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, theme.content]}>
       <ColorField label="Text color" hex={foreground} onChange={setForeground} />
       <ColorField label="Background" hex={background} onChange={setBackground} />
 

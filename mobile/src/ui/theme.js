@@ -16,6 +16,7 @@ export const theme = {
 
   space: 16,
   radius: 14,
+  content: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: 16, gap: 14 },
 };
 
 /**
