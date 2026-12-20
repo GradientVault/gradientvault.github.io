@@ -1,0 +1,159 @@
+---
+import ToolPage from './ToolPage.astro';
+import ToolLinks from './ToolLinks.astro';
+const { mode } = Astro.props;
+const mesh = mode === 'mesh';
+const title = mesh ? 'Mesh Gradient Generator' : 'Animated CSS Gradient Generator';
+const description = mesh ? 'Drag four color points, adjust their spread and copy a layered CSS background for your website.' : 'Make a moving background with five colors. Set the angle and duration, preview the animation and copy CSS with a reduced motion fallback.';
+const presets = [
+  ['Aurora','#62ffe2','#7970ff','#ff83c7','#ffcc80','#28206f'],
+  ['Tropic','#ffec94','#ff8040','#ef246d','#8e29c5','#541465'],
+  ['Lagoon','#b2ffdf','#00ccec','#0061ff','#33ee9d','#041b53'],
+  ['Nocturne','#6846ae','#1651a2','#182338','#873568','#080d1e'],
+];
+---
+<ToolPage {title} {description}>
+  <h1>{title}</h1>
+  <ToolLinks current={mode} />
+  <p>{description}</p>
+  <div class="tool-layout" data-mode={mode}>
+    <div class="tool-panel tool-preview">
+      <div id="art">
+        {mesh && presets[0].slice(1,5).map((_,i)=><button class="pin" aria-label={'Move color '+(i+1)} title="Drag or use arrow keys">{i+1}</button>)}
+      </div>
+      <div class="bar">
+        <button id="toggle">{mesh?'Hide points':'Pause'}</button>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <section class="tool-panel">
+      <h2>Starting palettes</h2>
+      <div class="presets">
+        {presets.map(([name,...colors])=><button title={name} aria-label={name} data-colors={colors.join(',')} style={{background:'linear-gradient(120deg,'+colors.join(',')+')'}}></button>)}
+      </div>
+      <h2>Colors</h2>
+      <div class="colors">
+        {presets[0].slice(1).map((color,i)=><label><input type="color" value={color} />{mesh && i===4?'Base':i+1}</label>)}
+      </div>
+      <label class="range">{mesh?'Spread':'Angle'}<input type="range" min={mesh?25:0} max={mesh?130:360} value={mesh?72:120} /><output></output></label>
+      {!mesh && <label class="range">Duration<input type="range" min="2" max="40" value="12" /><output></output></label>}
+      <label>CSS<textarea readonly rows="8" /></label>
+      <button id="copy">Copy CSS</button> <span role="status"></span>
+    </section>
+  </div>
+  <h2 class="usage">Using the CSS</h2>
+  {mesh ? <p>Paste the background declaration into a CSS rule. Each numbered point places a radial gradient over the base color. Move points closer for sharper transitions or increase the spread for softer edges.</p> :
+    <p>Paste the full snippet into your stylesheet and add the <code>vault-flow</code> class to a section with content or a set height. The animation reverses at each end. Visitors who prefer reduced motion see a still background.</p>}
+</ToolPage>
+<style>
+p { color:var(--muted); max-width:72ch; line-height:1.6; }
+#art { position:relative; min-height:clamp(280px,39vw,520px); background:linear-gradient(120deg,#62ffe2,#7970ff,#ff83c7,#ffcc80,#28206f); }
+#art.moving { animation:travel var(--time) ease-in-out infinite alternate; }
+@keyframes travel { from { background-position:0% 0%; } 50% { background-position:100% 25%; } to { background-position:70% 100%; } }
+#art .pin { position:absolute; transform:translate(-50%,-50%); border-radius:50%; width:34px; height:34px; padding:0; border:2px solid white; background:#1115; color:white; box-shadow:0 2px 12px #0003; cursor:grab; touch-action:none; user-select:none; }
+#art .pin:active { cursor:grabbing; }
+.bar,.presets,.colors,.range { display:flex; gap:10px; align-items:center; }
+.bar { padding:14px; }
+.presets,.colors,.range { margin:10px 0 20px; }
+.presets button { flex:1; height:46px; }
+.presets button:hover { outline:2px solid var(--text); outline-offset:2px; }
+.colors label { flex:1; min-width:0; text-align:center; font-size:.8rem; }
+.colors input { width:100%; height:44px; padding:0; border:none; background:none; cursor:pointer; display:block; }
+.range input { min-width:0; flex:1; }
+.range output { width:4ch; text-align:right; }
+#copy { background:var(--text); color:var(--surface); }
+.usage { margin-top:28px; }
+</style>
+<script>
+  const art = document.querySelector<HTMLElement>('#art')!;
+  const mesh = art.closest('[data-mode]')!.getAttribute('data-mode')==='mesh';
+  const pins = art.querySelectorAll('button');
+  const inputs = Array.from(document.querySelectorAll<HTMLInputElement>('.colors input'));
+  const ranges = document.querySelectorAll<HTMLInputElement>('.range input');
+  const toggle = document.querySelector<HTMLButtonElement>('#toggle')!;
+  const code = document.querySelector('textarea')!;
+  const status = document.querySelector('[role=status]')!;
+  const initial = () => [[18,22],[79,19],[28,86],[85,72]];
+  let points = initial();
+  let paused = !mesh && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function render() {
+    const colors = inputs.map(input=>input.value);
+    const amount = ranges[0].value;
+    status.textContent = '';
+    ranges.forEach((r,i)=>r.nextElementSibling!.textContent=r.value+(mesh?'%':i?'s':'°'));
+    if (mesh) {
+      const layers = points.map(([x,y],i)=>{
+        pins[i].style.left=x+'%';
+        pins[i].style.top=y+'%';
+        return 'radial-gradient(ellipse at '+x+'% '+y+'%, '+colors[i]+', transparent '+amount+'%)';
+      });
+      const fill = [...layers,colors[4]].join(',\n  ');
+      art.style.background=fill;
+      code.value='background: '+fill+';';
+    } else {
+      const time = ranges[1].value+'s';
+      const fill = 'linear-gradient('+amount+'deg, '+colors.join(', ')+')';
+      art.style.backgroundImage=fill;
+      art.style.backgroundSize='400% 400%';
+      art.style.setProperty('--time',time);
+      art.style.animationPlayState=paused?'paused':'running';
+      art.classList.add('moving');
+      toggle.textContent=paused?'Play':'Pause';
+      code.value=`.vault-flow {
+  background: ${fill};
+  background-size: 400% 400%;
+  animation: vault-shift ${time} ease-in-out infinite alternate;
+}
+@keyframes vault-shift {
+  from { background-position: 0% 0%; }
+  50% { background-position: 100% 25%; }
+  to { background-position: 70% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vault-flow { animation: none; background-position: 0% 0%; }
+}`;
+    }
+  }
+  pins.forEach((pin,i)=>{
+    const move = (x:number,y:number) => {
+      points[i]=[x,y].map(n=>Math.max(7,Math.min(93,Math.round(n))));
+      render();
+    };
+    pin.onpointerdown=e=>pin.setPointerCapture(e.pointerId);
+    pin.onpointermove=e=>{
+      if (!pin.hasPointerCapture(e.pointerId)) return;
+      const box=art.getBoundingClientRect();
+      move(100*(e.clientX-box.left)/box.width,100*(e.clientY-box.top)/box.height);
+    };
+    pin.onkeydown=e=>{
+      const delta:Record<string,number[]>={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+      if (!delta[e.key]) return;
+      e.preventDefault();
+      move(points[i][0]+delta[e.key][0],points[i][1]+delta[e.key][1]);
+    };
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-colors]').forEach(button=>button.onclick=()=>{
+    button.dataset.colors!.split(',').forEach((color,i)=>inputs[i].value=color);
+    render();
+  });
+  [...inputs,...ranges].forEach(input=>input.oninput=render);
+  toggle.onclick=()=>{
+    if(mesh){
+      const hide=!pins[0].hidden;
+      pins.forEach(pin=>pin.hidden=hide);
+      toggle.textContent=hide?'Show points':'Hide points';
+    } else { paused=!paused; render(); }
+  };
+  document.querySelector('#reset')!.addEventListener('click',()=>{
+    points=initial();
+    [...inputs,...ranges].forEach(input=>input.value=input.defaultValue);
+    pins.forEach(pin=>pin.hidden=false);
+    if(mesh) toggle.textContent='Hide points';
+    render();
+  });
+  document.querySelector('#copy')!.addEventListener('click',async()=>{
+    try { await navigator.clipboard.writeText(code.value); status.textContent='Copied'; }
+    catch { code.select(); status.textContent='Select Copy to continue'; }
+  });
+  render();
+</script>

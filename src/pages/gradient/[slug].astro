@@ -1,4 +1,6 @@
 ---
+import AndroidPromo from '../../components/AndroidPromo.astro';
+import PngDownload from '../../components/PngDownload.astro';
 import ToolPage from '../../components/ToolPage.astro';
 import GradientPreview from '../../components/GradientPreview.astro';
 import { collections } from '../../lib/collections.js';
@@ -15,9 +17,11 @@ const { gradient } = Astro.props;
 const themes = collections.filter(theme => theme.gradients.some(g => g.id === gradient.id));
 const colors = gradient.colors.join(', ');
 const css = cssFor(gradient);
-const svg = svgFor(gradient.type === 'radial', gradient.angle, gradient.colors.map((color, index) => ({
+const stops = gradient.colors.map((color, index) => ({
   color, position: 100 * index / (gradient.colors.length - 1)
-})));
+}));
+const radial = gradient.type === 'radial';
+const svg = svgFor(radial, gradient.angle, stops);
 const params = new URLSearchParams({ type: gradient.type, angle: String(gradient.angle), colors });
 const rgb = color => [1, 3, 5].map(start => parseInt(color.slice(start, start + 2), 16));
 const palette = gradient.colors.map(rgb);
@@ -46,8 +50,7 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
       </button>
       <span id="like-status" role="status"></span>
       <CopyCss compact gradient={css} {svg} name={Astro.params.slug} />
-      <button class="tool-link" id="download-png" data-type={gradient.type} data-angle={gradient.angle} data-colors={JSON.stringify(gradient.colors)} data-filename={Astro.params.slug}>Download PNG</button>
-      <span id="png-status" role="status"></span>
+      <PngDownload name={Astro.params.slug} blend={{ radial, angle: gradient.angle, stops }} />
     </div>
   </section>
   <section class="related" aria-labelledby="related-title">
@@ -70,9 +73,11 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
       <a class="tool-link" href={`/create/?${params}`}>Edit in the gradient generator</a>
       {themes.map(theme => <p><a class="crumb" href={theme.url}>Explore {theme.name} gradients</a></p>)}
     </div>
+    <AndroidPromo wallpapers />
   </aside>
 </ToolPage>
 <style>
+  .detail-sidebar .tool-panel { margin-bottom: 18px; }
   .detail-main { min-width: 0; }
   .related { margin-top: 26px; }
   .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 12px; }
@@ -140,46 +145,6 @@ const related = catalog.filter(item => item.id !== gradient.id).map(item => {
       code.focus();
       code.select();
       copyStatus.textContent = 'CSS selected. Copy it with Ctrl+C or Cmd+C.';
-    }
-  });
-  const button = document.querySelector<HTMLButtonElement>('#download-png')!;
-  const status = document.querySelector('#png-status')!;
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1920;
-      canvas.height = 1080;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('Canvas unavailable');
-      const { width, height } = canvas;
-      const radians = Number(button.dataset.angle) * Math.PI / 180;
-      const dx = Math.sin(radians);
-      const dy = -Math.cos(radians);
-      const extent = (Math.abs(dx) * width + Math.abs(dy) * height) / 2;
-      const gradient = button.dataset.type === 'radial'
-        ? context.createRadialGradient(0, 0, 0, 0, 0, Math.hypot(width, height))
-        : context.createLinearGradient(width / 2 - dx * extent, height / 2 - dy * extent,
-          width / 2 + dx * extent, height / 2 + dy * extent);
-      const colors: string[] = JSON.parse(button.dataset.colors!);
-      colors.forEach((color, index) => gradient.addColorStop(index / (colors.length - 1), color));
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, width, height);
-      const image = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
-      if (!image) throw new Error('PNG unavailable');
-      const url = URL.createObjectURL(image);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = button.dataset.filename + '.png';
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      status.textContent = 'PNG ready';
-    } catch {
-      status.textContent = 'Could not export the PNG. Please try again.';
-    } finally {
-      button.disabled = false;
     }
   });
 </script>

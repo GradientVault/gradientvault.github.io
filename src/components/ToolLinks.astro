@@ -1,0 +1,13 @@
+---
+const { current } = Astro.props;
+const links = [['create','CSS generator'],['mesh','Mesh gradients'],['animated','Animated gradients'],['wallpapers','Wallpapers']];
+---
+<nav aria-label="Gradient tools" class="tool-links">
+  {links.map(([slug,label]) => <a href={'/'+slug+'/'} aria-current={current === slug ? 'page' : undefined}>{label}</a>)}
+</nav>
+<style>
+.tool-links { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 18px; }
+.tool-links a { padding:8px 12px; font-size:.86rem; font-weight:600; border-radius:10px; background:var(--surface); border:1px solid var(--border); }
+.tool-links a:hover { border-color:var(--accent); }
+.tool-links a[aria-current] { background:var(--text); color:var(--surface); }
+</style>

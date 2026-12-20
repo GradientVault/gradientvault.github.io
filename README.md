@@ -2,12 +2,12 @@
 
 [Browse Gradient Vault](https://gradientvault.github.io/) · [Create a gradient](https://gradientvault.github.io/create/)
 
-Gradient Vault is a free collection of 606 CSS gradients for websites, interfaces, and artwork. The catalog includes linear and radial blends, from deep blue and violet to soft peach, coral, mint, and warm amber. Search by name or HEX code and filter by gradient type or color mood to find a starting point for a hero background, card, or illustration.
+Gradient Vault is a free collection of 1,006 CSS gradients for websites, interfaces, and artwork. The catalog includes linear and radial blends, from deep blue and violet to soft peach, coral, mint, and warm amber. Search by name or HEX code and filter by gradient type or color mood to find a starting point for a hero background, card, or illustration.
 
 ## What you can do
 
 - **Browse and compare.** Explore linear and radial gradients and follow color-matched suggestions on each gradient page.
-- **Copy CSS or download PNG.** Each gradient has its own shareable page with a copyable CSS declaration and a 1920 × 1080 PNG export.
+- **Copy CSS or download PNG.** Each gradient has its own shareable page with a copyable CSS declaration and PNG exports for phones, desktop, 4K and square backgrounds.
 - **Make it yours.** Open any gradient in the editor, adjust its angle, add up to eight colors, move the color stops, or reverse the blend.
 - **Start with a photo.** Extract two to eight colors from a local JPG, PNG, or WebP image in the browser.
 - **Preview and export.** Try the blend on a button, card, or phone. Download SVG or copy a Tailwind class.

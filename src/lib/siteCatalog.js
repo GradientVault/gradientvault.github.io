@@ -1,3 +1,4 @@
+import { latest } from './latest.js';
 import { catalog as originals, expandFamilies, routesFor } from './catalog.js';
 export { catalogUrl, cssFor, gradientUrl, pageSize } from './catalog.js';
 
@@ -34,5 +35,5 @@ const additions = expandFamilies(families, 307);
 // Alternate two-, three- and four-stop designs in the first rows.
 const variants = [10, 6, 5, 7, 9, 4];
 const featured = families.map((_, index) => additions[variants[index % variants.length] * families.length + index]);
-export const catalog = [...featured, ...originals, ...additions.filter(g => !featured.includes(g))];
+export const catalog = [...latest.slice(0, 24), ...featured, ...originals, ...latest.slice(24), ...additions.filter(g => !featured.includes(g))];
 export const catalogRoutes = routesFor(catalog);

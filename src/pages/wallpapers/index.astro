@@ -1,0 +1,94 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import ToolLinks from '../../components/ToolLinks.astro';
+import AndroidPromo from '../../components/AndroidPromo.astro';
+import PngDownload from '../../components/PngDownload.astro';
+import { catalog, cssFor, gradientUrl } from '../../lib/siteCatalog.js';
+const first = catalog[0];
+---
+<ToolPage title="Free Gradient Wallpapers for Phones & 4K Desktops" description="Preview free gradient wallpapers in portrait or landscape. Download high-resolution PNG backgrounds for your lock screen, home screen or 4K monitor.">
+  <h1>Gradient wallpapers</h1>
+  <ToolLinks current="wallpapers" />
+  <p>Choose a blend, then pick a screen size. Download a clean PNG without text or controls.</p>
+  <div class="tool-layout">
+    <section class="tool-panel">
+      <div class="stage"><div id="screen" style={{background:cssFor(first)}}></div></div>
+      <a id="source" href={gradientUrl(first)}>{first.name}</a>
+      <PngDownload />
+    </section>
+    <section class="tool-panel">
+      <h2>Choose a wallpaper</h2>
+      <div id="choices">
+        {catalog.slice(0,12).map((g,i) => <button aria-label={g.name} title={g.name} aria-pressed={i===0} style={{background:cssFor(g)}}></button>)}
+      </div>
+      <div class="controls"><button id="back" disabled>Previous</button><span role="status" id="range"></span><button id="forward">Next</button></div>
+      <AndroidPromo wallpapers />
+    </section>
+  </div>
+  <h2>Phone and lock screen backgrounds</h2>
+  <p>Use 1080 × 2400 or 1440 × 3200 for a tall screen. Both sizes use a 9:20 ratio. For a readable clock, choose a dark blend with a quiet upper edge. Your phone may crop the sides to fit.</p>
+  <h2>Desktop and 4K wallpapers</h2>
+  <p>Choose 1920 × 1080 for Full HD or 3840 × 2160 for 4K. Both fit a 16:9 display. To match your own colors, <a href="/create/#photo">start with a photo</a> and adjust the blend before downloading.</p>
+</ToolPage>
+<style>
+p { max-width:76ch; line-height:1.65; color:var(--muted); }
+p a, #source { color:var(--text); text-decoration:underline; }
+#source { display:inline-block; margin:14px 0 6px; font-weight:600; }
+.stage { display:grid; place-items:center; background:var(--soft); padding:16px; border-radius:12px; }
+#screen { width:100%; aspect-ratio:16/9; border-radius:10px; box-shadow:var(--shadow); }
+#choices { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+#choices button { aspect-ratio:1.35; border:none; }
+#choices button:is(:hover,[aria-pressed=true]) { outline:2px solid var(--text); outline-offset:2px; }
+.controls { display:flex; align-items:center; justify-content:space-between; font-size:.84rem; margin:18px 0; }
+.tool-layout ~ h2 { margin-top:30px; }
+</style>
+<script>
+  import { catalog, cssFor, gradientUrl } from '../../lib/siteCatalog.js';
+  const png = document.querySelector<HTMLElement>('png-download')!;
+  const size = png.querySelector('select')!;
+  const panel = document.querySelector<HTMLElement>('#screen')!;
+  const source = document.querySelector<HTMLAnchorElement>('#source')!;
+  const options = document.querySelectorAll<HTMLButtonElement>('#choices button');
+  const back = document.querySelector<HTMLButtonElement>('#back')!;
+  const forward = document.querySelector<HTMLButtonElement>('#forward')!;
+  let start = 0;
+  function choose(i:number) {
+    const g = catalog[start+i];
+    source.textContent = g.name;
+    source.href = gradientUrl(g);
+    panel.style.background = cssFor(g);
+    png.dataset.name = gradientUrl(g).split('/')[2];
+    png.dataset.blend = JSON.stringify({radial:g.type==='radial', angle:g.angle,
+      stops:g.colors.map((color:string,j:number)=>({color,position:100*j/(g.colors.length-1)}))});
+    png.querySelector('[role=status]')!.textContent='';
+    options.forEach((button,j)=>button.setAttribute('aria-pressed',String(j===i)));
+  }
+  function page(offset:number) {
+    start = offset;
+    options.forEach((button,i)=>{
+      const g = catalog[start+i];
+      button.hidden = !g;
+      if (!g) return;
+      button.setAttribute('aria-label',g.name);
+      button.title = g.name;
+      button.style.background = cssFor(g);
+    });
+    back.disabled = !start;
+    forward.disabled = start+options.length>=catalog.length;
+    document.querySelector('#range')!.textContent = (start/options.length+1)+' / '+Math.ceil(catalog.length/options.length);
+    choose(0);
+  }
+  function resize() {
+    const [w,h] = size.value.split('x').map(Number);
+    panel.style.aspectRatio = w+' / '+h;
+    panel.style.maxWidth = (460*w/h)+'px';
+    panel.style.borderRadius = w<h ? '24px' : '10px';
+  }
+  options.forEach((button,i)=>button.onclick=()=>choose(i));
+  back.onclick=()=>page(start-options.length);
+  forward.onclick=()=>page(start+options.length);
+  size.addEventListener('change',resize);
+  if (matchMedia('(max-width:720px)').matches) size.value='1080x2400';
+  resize();
+  page(0);
+</script>

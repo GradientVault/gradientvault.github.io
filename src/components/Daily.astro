@@ -1,0 +1,32 @@
+---
+import { catalog, gradientUrl, cssFor } from '../lib/siteCatalog.js';
+const first = catalog[0];
+---
+<a id="daily" href={gradientUrl(first)}>
+  <i style={{background:cssFor(first)}}></i>
+  <span>Gradient of the Day<strong>{first.name}</strong></span>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+</a>
+<script>
+  import { catalog, gradientUrl, cssFor } from '../lib/siteCatalog.js';
+  const card = document.querySelector<HTMLAnchorElement>('#daily')!;
+  function refresh() {
+    const now = new Date();
+    const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+    const pick = catalog[(day * 137) % catalog.length];
+    card.href = gradientUrl(pick);
+    card.querySelector('strong')!.textContent = pick.name;
+    card.querySelector('i')!.style.background = cssFor(pick);
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+    setTimeout(refresh, midnight.getTime()-now.getTime()+50);
+  }
+  refresh();
+</script>
+<style>
+#daily { display:flex; gap:14px; align-items:center; padding:10px; background:var(--surface); border:1px solid var(--border); border-radius:17px; margin-bottom:16px; }
+#daily:hover { border-color:var(--accent); }
+i { width:clamp(78px,18vw,190px); height:60px; border-radius:10px; }
+span { font-size:.8rem; color:var(--muted); }
+strong { display:block; margin-top:3px; font-size:1.02rem; color:var(--text); }
+svg { margin-left:auto; margin-right:8px; }
+</style>

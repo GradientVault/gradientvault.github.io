@@ -28,6 +28,7 @@ const { gradient } = Astro.props;
           scenes[i].hidden = index !== i;
         });
         this.toggleAttribute('mockup', index !== 0);
+        if (index === 3) this.dispatchEvent(new CustomEvent('phonepreview', { bubbles: true }));
       }));
     }
   });
@@ -47,7 +48,7 @@ const { gradient } = Astro.props;
   .poster small { font-size:.7rem; letter-spacing:.1em; margin-bottom:32px; }
   .poster strong { margin-top:auto; font-size:clamp(1.35rem,3vw,2.2rem); letter-spacing:-.04em; }
   .poster span { font-size:.8rem; }
-  .phone { height:90%; aspect-ratio: .5; border:6px solid #17191e; border-radius:28px; display:flex; flex-direction:column; align-items:center; }
+  .phone { height:90%; aspect-ratio: 9 / 20; border:6px solid #17191e; border-radius:28px; display:flex; flex-direction:column; align-items:center; }
   .phone:before,.phone:after { content:''; background:#17191e; width:30%; height:8px; border-radius:20px; margin:6px 0 22px; }
   .phone:after { margin:auto 0 7px; height:4px; background:white; }
   .phone strong { font-size:2rem; letter-spacing:-.05em; }

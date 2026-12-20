@@ -1,4 +1,6 @@
 ---
+import ToolLinks from '../components/ToolLinks.astro';
+import PngDownload from '../components/PngDownload.astro';
 import ToolPage from '../components/ToolPage.astro';
 import GradientPreview from '../components/GradientPreview.astro';
 import { svgFor } from '../lib/export';
@@ -8,7 +10,8 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
 ---
 <ToolPage galleryLayout kind="create" title="CSS Gradient Generator" description="Create a gradient from a photo or choose your own colors. Preview a button, card or phone, then export CSS, SVG or a Tailwind class.">
   <h1 class="generator-title">CSS Gradient Generator</h1>
-  <p class="generator-intro">Start with a photo or choose your own colors. Preview the result and export it as CSS, SVG or a Tailwind class.</p>
+  <p class="generator-intro">Start with a photo or choose your own colors. Preview the result and export it as CSS, SVG, PNG or a Tailwind class.</p>
+  <div class="studio-links"><ToolLinks current="create" /></div>
   <div class="tool-panel generator-preview">
     <GradientPreview gradient={initial} />
     <section id="photo" aria-labelledby="photo-title">
@@ -40,6 +43,7 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
     </div>
   </fieldset>
   <CopyCss gradient={initial} {svg} />
+  <PngDownload />
   </section>
   <template id="stop-row">
     <div class="stop">
@@ -67,7 +71,7 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
   .generator-title ~ section .stop { gap:8px; }
   .generator-title ~ section input[type=color] { width:36px; height:32px; padding:0; background:none; border:0; cursor:pointer; }
   @media(max-width:480px) { #photo { flex-wrap:wrap; } }
-  .generator-title { grid-column: 1 / -1; }
+  .studio-links, .generator-title { grid-column: 1 / -1; }
   .generator-intro { grid-column: 1 / -1; max-width: 70ch; color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
   .tool-shell .generator-title { margin: 0 0 8px; }
   .stop-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -88,6 +92,7 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
   const angleControl = document.querySelector<HTMLElement>('#angle-control')!;
   const degrees = document.querySelector<HTMLOutputElement>('#degrees')!;
   const preview = document.querySelector<HTMLElement>('gradient-preview')!;
+  const png = document.querySelector<HTMLElement>('png-download')!;
   const exporter = document.querySelector<HTMLElement>('gradient-copy')!;
   const container = document.querySelector<HTMLElement>('#stops')!;
   const template = document.querySelector<HTMLTemplateElement>('#stop-row')!;
@@ -109,6 +114,8 @@ const initial = 'linear-gradient(135deg, #3478f6 0%, #ff5a7a 100%)';
     const geometry = radial ? 'circle at top left' : angle.value + 'deg';
     const colors = stops.map(({ color, position }) => color + ' ' + position + '%').join(', ');
     const gradient = type.value + '-gradient(' + geometry + ', ' + colors + ')';
+    png.dataset.blend = JSON.stringify({ radial, angle: Number(angle.value), stops });
+    png.querySelector('[role=status]')!.textContent = '';
     preview.style.setProperty('--blend', gradient);
     exporter.dataset.formats = JSON.stringify(gradientFormats('custom-gradient', gradient, svgFor(radial, Number(angle.value), stops)));
     exporter.dispatchEvent(new Event('formatschange'));

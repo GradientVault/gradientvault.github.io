@@ -3,6 +3,22 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # Keep store-art and the shared catalog in src/lib as deployment triggers.
+    paths-ignore:
+      - 'mobile/app/**'
+      - 'mobile/src/**'
+      - 'mobile/assets/**'
+      - 'mobile/*.json'
+      - 'mobile/*.js'
+      - 'mobile/*.cjs'
+      - 'mobile/*.md'
+      - 'wallpaper/app/**'
+      - 'wallpaper/gradle/**'
+      - 'wallpaper/scripts/**'
+      - 'wallpaper/*.gradle'
+      - 'wallpaper/*.md'
+      - 'game/**'
+      - '*.md'
   workflow_dispatch:
 
 permissions:

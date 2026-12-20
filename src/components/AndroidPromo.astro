@@ -7,14 +7,14 @@ const { wallpapers = false } = Astro.props;
 const storeUrl = 'https://play.google.com/store/apps/details?id=io.github.gradientvault';
 ---
 {wallpapers ? (
-  <section class="wallpapers" aria-labelledby="wallpaper-title">
+  <a class="wallpapers" href={storeUrl + '.wallpapers'} target="_blank" rel="noopener">
     <Image src={wallpaperIcon} width={88} height={88} alt="" />
     <div>
-      <small>Coming soon on Android</small>
-      <h2 id="wallpaper-title">Gradient Vault Wallpapers</h2>
+      <h2>Gradient Vault Wallpapers</h2>
       <p>Choose a solid color or fine-tune a gradient for your home and lock screens.</p>
+      <strong>Get it on Google Play <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></strong>
     </div>
-  </section>
+  </a>
 ) : (
   <a class="vault" href={storeUrl} target="_blank" rel="noopener">
     <Image src={vaultIcon} width={136} height={136} loading="eager" alt="" />
@@ -81,8 +81,10 @@ const storeUrl = 'https://play.google.com/store/apps/details?id=io.github.gradie
     background: linear-gradient(125deg, #8974ff15, #f276a310), var(--surface);
   }
   .wallpapers img { width: 44px; height: 44px; border-radius: 23%; }
-  small { color: var(--muted); font-size: .75rem; font-weight: 600; }
-  h2 { font-size: 1rem; line-height: 1.25; margin: 4px 0; }
+  .wallpapers strong { display:inline-flex; align-items:center; gap:5px; margin-top:12px; font-size:.82rem; }
+  .wallpapers:hover { border-color:var(--accent); }
+  .wallpapers:hover strong { text-decoration:underline; text-underline-offset:3px; }
+  .wallpapers h2 { font-size: 1rem; line-height: 1.25; margin: 0 0 4px; }
   .wallpapers p { color: var(--muted); font-size: .84rem; }
   @media (max-width: 1180px) { .samples { display: none; } }
   @media (max-width: 820px) {
